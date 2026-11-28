@@ -41,6 +41,7 @@ export class Pendientes implements OnInit {
       .from('producto')
       .select('id, nombre, marca:marca(id, nombre, estado)')
       .eq('estado_precio', 'pendiente')
+      .eq('activo', true)
       .order('nombre');
 
     if (error) {
@@ -81,6 +82,26 @@ export class Pendientes implements OnInit {
       return;
     }
     this.error.set('');
+    await this.cargar();
+  }
+
+  async borrarProducto(item: Item) {
+    if (!confirm(`¿Quitar "${item.nombre}" de pendientes? Ya no aparecerá en la lista.`)) return;
+
+    this.error.set('');
+    this.mensaje.set('');
+
+    const { error } = await supabase
+      .from('producto')
+      .update({ activo: false })
+      .eq('id', item.id);
+
+    if (error) {
+      this.error.set('No pude quitar el producto: ' + error.message);
+      return;
+    }
+
+    this.mensaje.set(`Quitado: ${item.nombre}`);
     await this.cargar();
   }
 

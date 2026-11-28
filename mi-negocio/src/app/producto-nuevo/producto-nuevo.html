@@ -4,20 +4,60 @@
       <span class="material-symbols-outlined">arrow_back</span>
     </a>
     <h1>Producto Nuevo</h1>
-    <span class="circulo oscuro" aria-hidden="true">
-      <span class="material-symbols-outlined">person</span>
-    </span>
+    <app-usuario-avatar [sesion]="sesion"></app-usuario-avatar>
   </div>
 </header>
 
 <main class="pantalla">
-  <section class="tarjeta fila-tarjeta">
-    <span class="circulo-suave material-symbols-outlined">add_box</span>
-    <div>
-      <strong class="grande">Llegó mercadería</strong>
-      <p class="subtitulo">Registra el producto. El precio lo pone el dueño después.</p>
-    </div>
+  <!-- 1. Pestañas de Selección Superior -->
+  <section class="pestanas-modo" role="tablist" aria-label="Tipo de producto">
+    <button
+      type="button"
+      class="pestana-btn"
+      [class.activo]="tipoVenta === 'unidad'"
+      (click)="tipoVenta = 'unidad'"
+      role="tab"
+      [attr.aria-selected]="tipoVenta === 'unidad'"
+    >
+      <span class="material-symbols-outlined">inventory_2</span>
+      <span>Con Stock (Unidades)</span>
+    </button>
+
+    <button
+      type="button"
+      class="pestana-btn"
+      [class.activo]="tipoVenta === 'monto'"
+      (click)="tipoVenta = 'monto'"
+      role="tab"
+      [attr.aria-selected]="tipoVenta === 'monto'"
+    >
+      <span class="material-symbols-outlined">scale</span>
+      <span>Por Balanza (Al peso)</span>
+    </button>
   </section>
+
+  <!-- 2. Banner contextual según el modo seleccionado -->
+  @if (tipoVenta === 'unidad') {
+    <div class="banner-modo unidad">
+      <div class="banner-icono">
+        <span class="material-symbols-outlined">add_box</span>
+      </div>
+      <div class="banner-texto">
+        <strong>Llegó mercadería por unidad</strong>
+        <p>Bebidas, abarrotes o paquetes con conteo de stock. El precio lo asigna el dueño.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="banner-modo monto">
+      <div class="banner-icono">
+        <span class="material-symbols-outlined">scale</span>
+      </div>
+      <div class="banner-texto">
+        <strong>Producto a granel / balanza</strong>
+        <p>Pan, cecinas o queso. Queda listo para vender de inmediato cobrando el monto pesado.</p>
+      </div>
+    </div>
+  }
 
   @if (error()) {
     <div class="aviso-error" role="alert">
@@ -30,7 +70,9 @@
     <p class="aviso-info">{{ mensaje() }}</p>
   }
 
+  <!-- 3. Formulario específico según el modo -->
   <section class="tarjeta formulario">
+    <!-- Selector de Marca (opcional o común a ambos) -->
     <label class="campo">
       <span class="etiqueta">
         <span class="material-symbols-outlined">sell</span>
@@ -48,30 +90,68 @@
     @if (marcaId === 'nueva') {
       <label class="campo">
         <span class="etiqueta">Nombre de la marca nueva</span>
-        <input type="text" name="marcaNueva" placeholder="Ej: Lácteos Colún" [(ngModel)]="marcaNueva">
+        <input type="text" name="marcaNueva" placeholder="Ej: Lácteos Colún, San Jorge" [(ngModel)]="marcaNueva">
       </label>
     }
 
+    <!-- Nombre del producto -->
     <label class="campo">
       <span class="etiqueta">
-        <span class="material-symbols-outlined">inventory_2</span>
+        <span class="material-symbols-outlined">
+          {{ tipoVenta === 'unidad' ? 'inventory_2' : 'shopping_bag' }}
+        </span>
         Nombre del producto
       </span>
-      <input type="text" name="nombre" placeholder="Ej: Leche caja 1 L" [(ngModel)]="nombre">
+      <input
+        type="text"
+        name="nombre"
+        [placeholder]="tipoVenta === 'unidad' ? 'Ej: Leche caja 1 L, Coca-Cola 1.5 L' : 'Ej: Marraqueta, Pan amasado, Jamón pierna'"
+        [(ngModel)]="nombre"
+      >
     </label>
 
+    <!-- Código de barras (opcional) -->
     <label class="campo">
       <span class="etiqueta">
-        <span class="material-symbols-outlined">numbers</span>
-        Cantidad que llegó
+        <span class="material-symbols-outlined">barcode_scanner</span>
+        Código de barras (opcional)
       </span>
-      <input type="text" name="cantidad" inputmode="numeric" placeholder="0"
-             formatoMiles [(ngModel)]="cantidad">
+      <div class="fila-codigo">
+        <input type="text" name="codigo" inputmode="numeric" placeholder="Ej: 7802800123456"
+               [(ngModel)]="codigoBarra">
+        <button class="boton claro chico" type="button" (click)="escaneando = !escaneando"
+                aria-label="Escanear código">
+          <span class="material-symbols-outlined">photo_camera</span>
+        </button>
+      </div>
     </label>
+
+    @if (escaneando) {
+      <app-escaner (leido)="alLeerCodigo($event)" (cerrado)="escaneando = false"></app-escaner>
+    }
+
+    <!-- Campos específicos para "Con Stock" -->
+    @if (tipoVenta === 'unidad') {
+      <label class="campo">
+        <span class="etiqueta">
+          <span class="material-symbols-outlined">numbers</span>
+          Cantidad que llegó
+        </span>
+        <input
+          type="text"
+          name="cantidad"
+          inputmode="numeric"
+          placeholder="0"
+          formatoMiles
+          [(ngModel)]="cantidad"
+        >
+      </label>
+      <p class="ayuda-texto">Luego de guardar, el dueño le pondrá precio en la sección de "Pendientes".</p>
+    }
 
     <button class="boton verde" type="button" (click)="guardar()">
       <span class="material-symbols-outlined">save</span>
-      Guardar producto
+      {{ tipoVenta === 'unidad' ? 'Guardar producto con stock' : 'Habilitar producto por balanza' }}
     </button>
   </section>
 

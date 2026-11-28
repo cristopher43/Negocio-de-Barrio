@@ -18,6 +18,9 @@ export class Menu implements OnInit {
   // Al abrir el menú, carga quién está usando la app
   async ngOnInit() {
     this.sesion = await obtenerSesion();
+
+    if  (this.sesion)
+      await this.cargarPendientes(this.sesion.idNegocio);
   }
 
   // Cierra la sesión guardada y vuelve al login
@@ -25,4 +28,19 @@ export class Menu implements OnInit {
     await supabase.auth.signOut();
     this.router.navigateByUrl('/login');
   }
+
+  productosPendientes = 0;
+
+  async cargarPendientes(idNegocio: string) {
+    const{count, error} = await supabase
+    .from('productos')
+    .select('id',{ count: 'exact', head: true })
+    .eq('idnegocio', idNegocio)
+    .eq('estado_precio', 'pendiente')
+    .eq('activo', true);
+
+    if (error) return;
+
+    this.productosPendientes = count ?? 0;
+}
 }

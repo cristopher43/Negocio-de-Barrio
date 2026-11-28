@@ -59,6 +59,7 @@ export class Precios implements OnInit {
       .from('producto')
       .select('id, nombre, precio, marca:marca(nombre)')
       .eq('estado_precio', 'activo')
+      .neq('tipo_venta', 'valor')
       .order('nombre');
 
     if (error) {

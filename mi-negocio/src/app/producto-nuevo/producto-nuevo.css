@@ -1,0 +1,96 @@
+/* Pestañas superiores para elegir modo de producto */
+.pestanas-modo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--gris);
+  padding: 6px;
+  border-radius: var(--radio);
+  border: 1.5px solid var(--borde);
+}
+
+.pestana-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.pestana-btn .material-symbols-outlined {
+  font-size: 24px;
+}
+
+.pestana-btn:hover {
+  color: var(--azul);
+}
+
+.pestana-btn.activo {
+  background: #ffffff;
+  color: var(--azul-oscuro);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.pestana-btn.activo .material-symbols-outlined {
+  color: var(--azul);
+}
+
+/* Tarjeta explicativa del modo seleccionado */
+.banner-modo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radio);
+}
+
+.banner-modo.unidad {
+  background: #eef4ff;
+  border: 1px solid #c7d9fc;
+}
+
+.banner-modo.monto {
+  background: #eefcf3;
+  border: 1px solid #b6edd0;
+}
+
+.banner-icono {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.banner-modo.unidad .banner-icono {
+  background: #dae2ff;
+  color: var(--azul);
+}
+
+.banner-modo.monto .banner-icono {
+  background: #c3f5d0;
+  color: var(--verde);
+}
+
+.banner-texto strong {
+  display: block;
+  font-size: 16px;
+  color: var(--texto);
+}
+
+.banner-texto p {
+  font-size: 14px;
+  color: var(--texto-suave);
+  margin-top: 2px;
+}

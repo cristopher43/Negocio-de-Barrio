@@ -64,6 +64,10 @@
                    placeholder="$ 0" formatoMiles
                    [(ngModel)]="item.precioInput"
                    [attr.aria-label]="'Precio de ' + item.nombre">
+            <button class="boton-quitar" type="button" (click)="borrarProducto(item)"
+                    aria-label="Quitar producto">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
           </article>
         }
       </div>
