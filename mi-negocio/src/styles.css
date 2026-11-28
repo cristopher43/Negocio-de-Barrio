@@ -657,5 +657,46 @@ button, input { font: inherit; }
   color: var(--texto);
   font-size: 18px;
 }
+
 .campo select:focus-visible { outline: none; box-shadow: var(--foco); }
 .formulario { gap: 16px; }
+
+.campo-monto {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  background: #ffffff;
+}
+.campo-monto:focus-within { box-shadow: var(--foco); }
+.campo-monto span { font-size: 22px; font-weight: 800; color: var(--texto-suave); }
+.campo-monto input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--texto);
+}
+
+.fila-codigo {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.fila-codigo input {
+  flex: 1;
+  min-width: 0;
+}
+.fila-codigo .boton.chico {
+  width: 56px;
+  min-height: 56px;
+  padding: 0;
+  justify-content: center;
+}

@@ -1,12 +1,10 @@
 <header class="encabezado">
   <div class="encabezado-interno">
-    <span class="circulo" aria-hidden="true">
-      <span class="material-symbols-outlined">storefront</span>
-    </span>
+    <a class="circulo" routerLink="/menu" aria-label="Volver al menú">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
     <h1>Nueva Venta</h1>
-    <span class="circulo oscuro" aria-hidden="true">
-      <span class="material-symbols-outlined">person</span>
-    </span>
+    <app-usuario-avatar [sesion]="sesion"></app-usuario-avatar>
   </div>
 </header>
 
@@ -32,6 +30,10 @@
         <p class="aviso-info">{{ mensaje() }}</p>
       }
 
+      @if (escaneando()) {
+        <app-escaner (leido)="alLeer($event)" (cerrado)="cerrarEscaner()"></app-escaner>
+      }
+
       @if (busqueda.trim()) {
         <h3 class="subtitulo">Sugerencias rápidas</h3>
         <div class="lista-resultados">
@@ -39,7 +41,7 @@
             <button class="fila-resultado" type="button" (click)="agregar(p)">
               <span class="icono-caja-suave material-symbols-outlined">inventory_2</span>
               <span class="nombre">{{ p.marca }} {{ p.nombre }}</span>
-              <span class="precio-azul">$ {{ formato(p.precio) }}</span>
+              <span class="precio-azul">{{ esPorMonto(p) ? 'Por monto' : '$ ' + formato(p.precio) }}</span>
               <span class="material-symbols-outlined">chevron_right</span>
             </button>
           } @empty {
@@ -58,26 +60,46 @@
       </h2>
 
       @for (item of carrito(); track item.producto.id) {
-      <article class="tarjeta item">
+        <article class="tarjeta item">
           <div class="item-cabecera">
             <div>
               <strong class="nombre">{{ item.producto.marca }} {{ item.producto.nombre }}</strong>
-              <p>Precio unitario: $ {{ formato(item.producto.precio) }}</p>
+              @if (esPorMonto(item.producto)) {
+                <p>Se cobra el monto que marca la balanza</p>
+              } @else {
+                <p>Precio unitario: $ {{ formato(item.producto.precio) }}</p>
+              }
             </div>
-            <span class="precio-azul">$ {{ formato(item.producto.precio * item.cantidad) }}</span>
+            <span class="precio-azul">$ {{ formato(subtotal(item)) }}</span>
           </div>
 
-          <div class="item-controles">
-            <div class="cantidad">
-              <button type="button" (click)="cambiarCantidad(item, -1)" aria-label="Restar uno">−</button>
-              <span>{{ item.cantidad }}</span>
-              <button type="button" (click)="cambiarCantidad(item, 1)" aria-label="Sumar uno">+</button>
-            </div>
+          @if (esPorMonto(item.producto)) {
+            <div class="item-controles">
+              <label class="campo-monto">
+                <span>$</span>
+                <input type="text" inputmode="numeric" placeholder="Monto de la balanza"
+                       [value]="item.monto ? formato(item.monto) : ''"
+                       (input)="escribirMonto(item, $any($event.target).value)"
+                       aria-label="Monto de la balanza">
+              </label>
 
-            <button class="boton-quitar" type="button" (click)="quitar(item)" aria-label="Quitar producto">
-              <span class="material-symbols-outlined">delete</span>
-            </button>
-          </div>
+              <button class="boton-quitar" type="button" (click)="quitar(item)" aria-label="Quitar producto">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          } @else {
+            <div class="item-controles">
+              <div class="cantidad">
+                <button type="button" (click)="cambiarCantidad(item, -1)" aria-label="Restar uno">−</button>
+                <span>{{ item.cantidad }}</span>
+                <button type="button" (click)="cambiarCantidad(item, 1)" aria-label="Sumar uno">+</button>
+              </div>
+
+              <button class="boton-quitar" type="button" (click)="quitar(item)" aria-label="Quitar producto">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          }
         </article>
       } @empty {
         <p class="subtitulo">Todavía no hay productos. Busca uno para agregarlo.</p>

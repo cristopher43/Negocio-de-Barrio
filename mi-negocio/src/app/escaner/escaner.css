@@ -1,0 +1,51 @@
+.escaner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.marco {
+  position: relative;
+  border: 3px solid var(--azul);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #000;
+}
+
+/* Guía visual láser para apuntar el código de barras */
+.mira-laser {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.linea-roja {
+  width: 80%;
+  height: 2px;
+  background: #ff2d55;
+  box-shadow: 0 0 8px #ff2d55, 0 0 16px #ff2d55;
+  animation: escaner-pulso 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes escaner-pulso {
+  from {
+    opacity: 0.6;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(20px);
+  }
+}

@@ -1,0 +1,27 @@
+<div class="escaner">
+  <div class="marco">
+    <video #video autoplay playsinline muted></video>
+    <div class="mira-laser" aria-hidden="true">
+      <div class="linea-roja"></div>
+    </div>
+  </div>
+
+  @if (iniciando()) {
+    <p class="ayuda-texto centrado" role="status">Abriendo la cámara trasera…</p>
+  } @else if (!error()) {
+    <p class="ayuda-texto centrado">Apunta la cámara trasera al código, con buena luz y a unos 10–20 cm. Muévela despacio hasta que lo lea.</p>
+  }
+
+  @if (error()) {
+    <p class="aviso-error" role="alert">{{ error() }}</p>
+    <button class="boton claro" type="button" (click)="iniciar()">
+      <span class="material-symbols-outlined">refresh</span>
+      Volver a intentar
+    </button>
+  }
+
+  <button class="boton gris" type="button" (click)="cerrar()">
+    <span class="material-symbols-outlined">close</span>
+    Cancelar
+  </button>
+</div>
