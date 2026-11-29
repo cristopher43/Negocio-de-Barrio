@@ -33,9 +33,9 @@ export class Menu implements OnInit {
 
   async cargarPendientes(idNegocio: string) {
     const{count, error} = await supabase
-    .from('productos')
+    .from('producto')
     .select('id',{ count: 'exact', head: true })
-    .eq('idnegocio', idNegocio)
+    .eq('id_negocio', idNegocio)
     .eq('estado_precio', 'pendiente')
     .eq('activo', true);
 
