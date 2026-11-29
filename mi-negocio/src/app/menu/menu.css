@@ -1,0 +1,12 @@
+.contador {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--rojo);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}

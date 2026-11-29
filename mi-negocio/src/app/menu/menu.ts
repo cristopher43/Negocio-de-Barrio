@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { supabase } from '../supabase';
 import { obtenerSesion, Sesion } from '../sesion';
@@ -29,18 +29,18 @@ export class Menu implements OnInit {
     this.router.navigateByUrl('/login');
   }
 
-  productosPendientes = 0;
+  productosPendientes = signal(0);
 
   async cargarPendientes(idNegocio: string) {
-    const{count, error} = await supabase
-    .from('producto')
-    .select('id',{ count: 'exact', head: true })
-    .eq('id_negocio', idNegocio)
-    .eq('estado_precio', 'pendiente')
-    .eq('activo', true);
+    const { count, error } = await supabase
+      .from('producto')
+      .select('id', { count: 'exact', head: true })
+      .eq('id_negocio', idNegocio)
+      .eq('estado_precio', 'pendiente')
+      .eq('activo', true);
 
     if (error) return;
 
-    this.productosPendientes = count ?? 0;
-}
+    this.productosPendientes.set(count ?? 0);
+  }
 }
