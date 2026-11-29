@@ -58,6 +58,8 @@
       <a class="boton lista" routerLink="/pendientes">
         <span class="icono-caja material-symbols-outlined">payments</span>
         <span class="texto">Pendientes</span>
+        @if (productosPendientes > 0) {
+          <span class="contador">{{ productosPendientes}}</span>        }
         <span class="material-symbols-outlined flecha">chevron_right</span>
       </a>
 
