@@ -1,0 +1,71 @@
+<header class="encabezado">
+  <div class="encabezado-interno">
+    <a class="circulo" routerLink="/menu" aria-label="Volver al menú"><span class="material-symbols-outlined">arrow_back</span></a>
+    <h1>Mis ventas</h1>
+  </div>
+</header>
+
+<main class="pantalla">
+  @if (esDueno) {
+    <section class="tarjeta resumen">
+      <h2>Resumen del día</h2>
+      <label>Fecha <input type="date" [(ngModel)]="fecha" (change)="cargarResumen()"></label>
+      @if (resumen(); as r) {
+        <p>Ventas confirmadas: <strong>{{ r.cantidad_ventas }}</strong></p>
+        <p>Ventas: ${{ formato(r.ventas_brutas) }} · Devoluciones: ${{ formato(r.devoluciones) }}</p>
+        <p>Total neto del día: <strong>${{ formato(r.total) }}</strong></p>
+        @for (medio of (r.por_medio | keyvalue); track medio.key) {
+          <p>{{ medio.key }}: ${{ formato(medio.value) }}</p>
+        }
+      }
+    </section>
+    @if (anulaciones().length || devoluciones().length) {
+      <section class="tarjeta">
+        <h2>Solicitudes por revisar</h2>
+        @for (venta of anulaciones(); track venta.id) {
+          <article class="fila">
+            <p>Anulación · ${{ formato(venta.total) }} · {{ venta.motivo_anulacion }}</p>
+            <button type="button" (click)="resolverAnulacion(venta, true)">Aprobar</button>
+            <button type="button" (click)="resolverAnulacion(venta, false)">Rechazar</button>
+          </article>
+        }
+        @for (solicitud of devoluciones(); track solicitud.id) {
+          <article class="fila">
+            <p>Devolución · ${{ formato(solicitud.monto) }} · {{ solicitud.motivo }}</p>
+            <button type="button" (click)="resolverDevolucion(solicitud, true)">Aprobar</button>
+            <button type="button" (click)="resolverDevolucion(solicitud, false)">Rechazar</button>
+          </article>
+        }
+      </section>
+    }
+  }
+
+  @if (error()) { <p role="alert" class="tarjeta error">{{ error() }}</p> }
+  @if (cargando()) { <p>Cargando ventas...</p> }
+  @else if (!ventas().length) { <p class="tarjeta">No hay ventas en los últimos 30 días.</p> }
+
+  @for (venta of ventas(); track venta.id) {
+    <article class="tarjeta venta">
+      <div class="cabecera-venta">
+        <strong>${{ formato(venta.total) }}</strong>
+        <span>{{ venta.medio_pago }} · {{ venta.estado }}</span>
+      </div>
+      <p>{{ venta.fecha | date:'short' }}</p>
+      @for (linea of venta.detalles; track $index) {
+        <p>{{ linea.nombre }} × {{ linea.cantidad }} — ${{ formato(linea.subtotal) }}</p>
+      }
+      @if (venta.estado === 'pendiente_anulacion') {
+        <p>Motivo: {{ venta.motivo_anulacion }}</p>
+      }
+      @if (venta.estado === 'confirmada') {
+        <div class="acciones">
+          @if (venta.medio_pago !== 'fiado') {
+            <button type="button" (click)="pedirAnulacion(venta)">Solicitar anulación</button>
+          }
+          <button type="button" (click)="pedirDevolucion(venta)">Solicitar devolución</button>
+        </div>
+      }
+    </article>
+  }
+  <a class="boton gris" routerLink="/menu">Volver al menú</a>
+</main>

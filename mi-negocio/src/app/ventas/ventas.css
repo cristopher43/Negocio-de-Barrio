@@ -1,0 +1,5 @@
+.resumen, .venta { margin-bottom: 1rem; }
+.resumen label { display: flex; gap: .75rem; align-items: center; }
+.cabecera-venta, .acciones, .fila { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.cabecera-venta strong { font-size: 1.25rem; }
+.error { color: #a40018; }

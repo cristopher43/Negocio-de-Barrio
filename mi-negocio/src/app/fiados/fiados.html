@@ -12,6 +12,25 @@
   <article>
     <strong>{{fiado.nombreCliente}}</strong>
     @if (fiado.telefono) { <p>Teléfono: {{fiado.telefono}}</p> }
-    <p>Debe: ${{fiado.saldoPendiente}}</p>
+    <p>Debe: ${{ formato(fiado.saldoPendiente) }}</p>
+    <button type="button" (click)="abrirPago(fiado)">Registrar pago</button>
+    @if (clienteEnPago() === fiado.id) {
+      <form (ngSubmit)="registrarPago(fiado)">
+        <label>
+          Monto pagado
+          <input type="number" name="montoPago" min="1" [max]="fiado.saldoPendiente"
+                 step="1" required [(ngModel)]="montoPago">
+        </label>
+        <label>
+          Nota (opcional)
+          <input type="text" name="observacionPago" [(ngModel)]="observacionPago">
+        </label>
+        @if (errorPago()) { <p role="alert">{{ errorPago() }}</p> }
+        <button type="submit" [disabled]="guardandoPago()">
+          {{ guardandoPago() ? 'Guardando...' : 'Guardar pago' }}
+        </button>
+        <button type="button" (click)="cerrarPago()">Cancelar</button>
+      </form>
+    }
   </article>
 }

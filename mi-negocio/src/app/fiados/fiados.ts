@@ -1,6 +1,8 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { supabase } from '../supabase';
 import { obtenerSesion } from '../sesion';
+import { formatoMiles, soloNumero } from '../formato';
 
 type Fiado ={
   id: string;
@@ -10,7 +12,7 @@ type Fiado ={
 };
 
 @Component({
-  imports: [],
+  imports: [FormsModule],
   selector: 'app-fiados',
   styleUrl: './fiados.css',
   templateUrl: './fiados.html',
@@ -19,8 +21,52 @@ export class Fiados implements OnInit {
   fiados = signal<Fiado[]>([]);
   cargando = signal(true);
   error = signal('');
+  formato = formatoMiles;
+  clienteEnPago = signal<string | null>(null);
+  montoPago = '';
+  observacionPago = '';
+  errorPago = signal('');
+  guardandoPago = signal(false);
+
+  abrirPago(fiado: Fiado) {
+    this.clienteEnPago.set(fiado.id);
+    this.montoPago = '';
+    this.observacionPago = '';
+    this.errorPago.set('');
+  }
+
+  cerrarPago() {
+    this.clienteEnPago.set(null);
+    this.errorPago.set('');
+  }
+
+  async registrarPago(fiado: Fiado) {
+    const monto = soloNumero(this.montoPago);
+    if (monto <= 0 || monto > fiado.saldoPendiente) {
+      this.errorPago.set('Escribe un monto mayor que cero y no superior a la deuda.');
+      return;
+    }
+    this.guardandoPago.set(true);
+    const { error } = await supabase.rpc('registrar_pago_fiado', {
+      p_id_cliente: fiado.id,
+      p_monto: monto,
+      p_observacion: this.observacionPago.trim() || null,
+    });
+    this.guardandoPago.set(false);
+    if (error) {
+      this.errorPago.set(error.message);
+      return;
+    }
+    this.clienteEnPago.set(null);
+    await this.cargarFiados();
+  }
 
   async ngOnInit() {
+    await this.cargarFiados();
+  }
+
+  private async cargarFiados() {
+    this.cargando.set(true);
     const sesion = await obtenerSesion();
     if (!sesion) {
       this.error.set('Inicia sesión para ver los fiados.');

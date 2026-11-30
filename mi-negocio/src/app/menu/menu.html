@@ -21,6 +21,15 @@
     </section>
   }
 
+  @if (productosStockBajo().length > 0) {
+    <section class="tarjeta" role="status">
+      <h2>Stock bajo</h2>
+      @for (producto of productosStockBajo(); track producto.id) {
+        <p>{{ producto.nombre }}: quedan {{ producto.stock }} (mínimo {{ producto.minimo }})</p>
+      }
+    </section>
+  }
+
   <section class="tarjeta fila-tarjeta">
     <span class="circulo-ok material-symbols-outlined">check_circle</span>
     <div class="grow">
@@ -43,17 +52,17 @@
         <span class="material-symbols-outlined flecha">chevron_right</span>
       </a>
 
-      <button class="boton lista morado" type="button" disabled>
+      <a class="boton lista morado" routerLink="/ventas">
         <span class="icono-caja material-symbols-outlined">receipt_long</span>
         <span class="texto">Mis ventas</span>
         <span class="material-symbols-outlined flecha">chevron_right</span>
-      </button>
+      </a>
 
-      <button class="boton lista" type="button" disabled>
+      <a class="boton lista" routerLink="/fiados">
         <span class="icono-caja material-symbols-outlined">group</span>
         <span class="texto">Fiados</span>
         <span class="material-symbols-outlined flecha">chevron_right</span>
-      </button>
+      </a>
 
       <a class="boton lista" routerLink="/pendientes">
         <span class="icono-caja material-symbols-outlined">payments</span>
@@ -114,10 +123,10 @@
     <span class="material-symbols-outlined">point_of_sale</span>
     Venta
   </a>
-  <span>
+  <a routerLink="/fiados">
     <span class="material-symbols-outlined">receipt_long</span>
     Fiados
-  </span>
+  </a>
   <a routerLink="/precios">
     <span class="material-symbols-outlined">sell</span>
     Precios
