@@ -1,0 +1,24 @@
+:host { display: block; min-width: 0; }
+
+.menu {
+  width: min(100% - 24px, 760px);
+  min-width: 0;
+  margin: 24px auto;
+  padding: clamp(18px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.menu h1 { color: var(--azul-oscuro); font-size: clamp(1.5rem, 4vw, 2rem); }
+.menu h2 { font-size: clamp(1.05rem, 2.5vw, 1.25rem); }
+.texto { line-height: 1.65; overflow-wrap: anywhere; }
+.menu a:not(.boton) { color: var(--azul-oscuro); overflow-wrap: anywhere; }
+
+@media (max-width: 420px) {
+  .menu { width: calc(100% - 20px); margin: 10px auto; padding: 16px; }
+}

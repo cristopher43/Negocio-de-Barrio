@@ -1,0 +1,13 @@
+:host { display: block; min-width: 0; }
+
+.fila-producto { min-width: 0; }
+.fila-producto strong { overflow-wrap: anywhere; }
+.fila-producto .precio-corto { min-width: 0; }
+
+@media (max-width: 420px) {
+  .fila-producto { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .fila-producto > .icono-caja-suave { grid-column: 1; grid-row: 1; }
+  .fila-producto > strong { grid-column: 1 / -1; grid-row: 2; }
+  .fila-producto > .precio-corto { grid-column: 1; grid-row: 3; width: 100%; }
+  .fila-producto > .boton-quitar { grid-column: 2; grid-row: 3; }
+}
