@@ -1,1 +1,17 @@
-<p>fiados works!</p>
+<h1>Fiados</h1>
+
+@if (cargando()) {
+  <p>Cargando fiados...</p>
+} @else if (error()) {
+  <p role="alert">{{ error() }}</p>
+} @else if (fiados().length === 0) {
+  <p>No hay fiados pendientes.</p>
+}
+
+@for (fiado of fiados(); track fiado.id) {
+  <article>
+    <strong>{{fiado.nombreCliente}}</strong>
+    @if (fiado.telefono) { <p>Teléfono: {{fiado.telefono}}</p> }
+    <p>Debe: ${{fiado.saldoPendiente}}</p>
+  </article>
+}

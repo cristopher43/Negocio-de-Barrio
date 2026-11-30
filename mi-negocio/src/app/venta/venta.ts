@@ -19,6 +19,15 @@ type Producto = {
 // monto: solo se usa en productos por monto de balanza (jamón, cecina)
 type ItemCarrito = { producto: Producto; cantidad: number; monto: number | null };
 
+type FormaPago =
+  | 'efectivo'
+  | 'tarjeta'
+  | 'transferencia'
+  | 'fiado';
+
+type ClienteFiado = { id: string; nombre: string; telefono: string | null };
+
+
 @Component({
   selector: 'app-venta',
   imports: [RouterLink, FormsModule, Escaner, UsuarioAvatarComponent],
@@ -34,6 +43,14 @@ export class Venta implements OnInit {
   sesion: Sesion | null = null;
 
   formato = formatoMiles;
+  formaPago = signal<FormaPago | null>(null);
+  clientesFiado = signal<ClienteFiado[]>([]);
+  clienteFiadoId = '';
+  clienteNuevo = false;
+  nombreClienteNuevo = '';
+  telefonoClienteNuevo = '';
+  aceptaPrivacidadFiado = false;
+  guardandoVenta = signal(false);
 
   get total(): number {
     return this.carrito().reduce((suma, item) => suma + this.subtotal(item), 0);
@@ -62,10 +79,15 @@ export class Venta implements OnInit {
 
   async ngOnInit() {
     this.sesion = await obtenerSesion();
+    if (!this.sesion) {
+      this.mensaje.set('Inicia sesión para registrar una venta.');
+      return;
+    }
 
     const { data, error } = await supabase
       .from('producto')
       .select('id, nombre, precio, tipo_venta, codigo_barra, marca:marca(nombre)')
+      .eq('id_negocio', this.sesion.idNegocio)
       .eq('estado_precio', 'activo')
       .eq('activo', true);
 
@@ -85,6 +107,75 @@ export class Venta implements OnInit {
       }))
     );
     this.mensaje.set('Busca un producto o escanéalo para agregarlo');
+    await this.cargarClientesFiado();
+  }
+
+  async cargarClientesFiado() {
+    if (!this.sesion) return;
+    const { data, error } = await supabase
+      .from('cliente_fiado')
+      .select('id, nombre, telefono')
+      .eq('id_negocio', this.sesion.idNegocio)
+      .eq('activo', true)
+      .eq('consentimiento_privacidad', true)
+      .order('nombre');
+
+    if (error) {
+      this.mensaje.set('No pude cargar los clientes de fiado.');
+      return;
+    }
+    this.clientesFiado.set(data ?? []);
+  }
+
+  puedeGuardar(): boolean {
+    if (!this.carrito().length || !this.formaPago() || this.guardandoVenta()) return false;
+    if (this.carrito().some((item) => this.esPorMonto(item.producto) && !item.monto)) return false;
+    if (this.formaPago() !== 'fiado') return true;
+    if (this.clienteNuevo) return !!this.nombreClienteNuevo.trim() && this.aceptaPrivacidadFiado;
+    return !!this.clienteFiadoId;
+  }
+
+  async registrarVenta() {
+    if (!this.sesion || !this.puedeGuardar()) return;
+    this.guardandoVenta.set(true);
+    this.mensaje.set('Guardando venta...');
+
+    const esFiado = this.formaPago() === 'fiado';
+    try {
+      const { error } = await supabase.rpc('registrar_venta', {
+        p_id_negocio: this.sesion.idNegocio,
+        p_medio_pago: this.formaPago(),
+        p_items: this.carrito().map((item) => ({
+          id_producto: item.producto.id,
+          cantidad: this.esPorMonto(item.producto) ? 1 : item.cantidad,
+          monto: item.monto,
+        })),
+        p_id_cliente: esFiado && !this.clienteNuevo ? this.clienteFiadoId : null,
+        p_nombre_cliente: esFiado && this.clienteNuevo ? this.nombreClienteNuevo.trim() : null,
+        p_telefono_cliente: esFiado && this.clienteNuevo ? this.telefonoClienteNuevo.trim() || null : null,
+        p_acepta_privacidad: esFiado && this.clienteNuevo ? this.aceptaPrivacidadFiado : false,
+      });
+
+      if (error) {
+        this.mensaje.set(`No se pudo guardar la venta: ${error.message}`);
+        return;
+      }
+    } catch {
+      this.mensaje.set('No se pudo conectar con el servidor. Intenta nuevamente.');
+      return;
+    } finally {
+      this.guardandoVenta.set(false);
+    }
+
+    this.carrito.set([]);
+    this.formaPago.set(null);
+    this.clienteFiadoId = '';
+    this.clienteNuevo = false;
+    this.nombreClienteNuevo = '';
+    this.telefonoClienteNuevo = '';
+    this.aceptaPrivacidadFiado = false;
+    if (esFiado) await this.cargarClientesFiado();
+    this.mensaje.set('Venta guardada correctamente.');
   }
 
   // Abre la cámara

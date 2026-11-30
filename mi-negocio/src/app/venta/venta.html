@@ -113,9 +113,56 @@
         <strong class="precio-azul">$ {{ formato(total) }}</strong>
       </section>
 
-      <button class="boton verde" type="button" disabled>
+      <label class="campo-pago">
+        Forma de pago
+        <select
+          [ngModel]="formaPago()"
+          (ngModelChange)="formaPago.set($event); clienteFiadoId = ''; clienteNuevo = false">
+          <option [ngValue]="null">Elige una opción</option>
+          <option value="efectivo">Efectivo</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="transferencia">Transferencia</option>
+          <option value="fiado">Fiado</option>
+        </select>
+      </label>
+
+      @if (formaPago() === 'fiado') {
+        <section class="datos-fiado">
+          <h3>Cliente que pagará después</h3>
+          @if (clientesFiado().length > 0) {
+            <label class="campo-pago">
+              Cliente registrado
+              <select [(ngModel)]="clienteFiadoId" (ngModelChange)="clienteNuevo = false">
+                <option value="">Elige un cliente</option>
+                @for (cliente of clientesFiado(); track cliente.id) {
+                  <option [value]="cliente.id">{{ cliente.nombre }}{{ cliente.telefono ? ' · ' + cliente.telefono : '' }}</option>
+                }
+              </select>
+            </label>
+          }
+          <button class="boton claro" type="button" (click)="clienteNuevo = !clienteNuevo; clienteFiadoId = ''">
+            {{ clienteNuevo ? 'Elegir cliente registrado' : 'Registrar cliente nuevo' }}
+          </button>
+          @if (clienteNuevo) {
+            <label class="campo-pago">
+              Nombre del cliente
+              <input type="text" [(ngModel)]="nombreClienteNuevo" autocomplete="name">
+            </label>
+            <label class="campo-pago">
+              Teléfono (opcional)
+              <input type="tel" [(ngModel)]="telefonoClienteNuevo" autocomplete="tel">
+            </label>
+            <label class="consentimiento">
+              <input type="checkbox" [(ngModel)]="aceptaPrivacidadFiado">
+              El cliente acepta que guardemos sus datos para registrar y cobrar esta deuda.
+            </label>
+          }
+        </section>
+      }
+
+      <button class="boton verde" type="button" [disabled]="!puedeGuardar()" (click)="registrarVenta()">
         <span class="material-symbols-outlined">check_circle</span>
-        Continuar
+        {{ guardandoVenta() ? 'Guardando...' : 'Guardar venta' }}
       </button>
 
       <a class="boton gris" routerLink="/menu">
