@@ -9,6 +9,7 @@ Aplicación web para que un negocio de barrio administre productos, precios, ven
 - Crear productos por unidad o por monto de balanza, con código de barras y stock inicial.
 - Marcar productos cuyo precio está pendiente y guardar sus precios.
 - Buscar productos o leer su código de barras desde el celular.
+- Abrir el catálogo desde Venta, ver primero los más vendidos y seleccionar productos para el carrito.
 - Crear una venta con efectivo, tarjeta, transferencia o fiado.
 - Consultar clientes con deuda y registrar abonos.
 - Ver el historial de ventas; el dueño puede consultar el resumen diario.

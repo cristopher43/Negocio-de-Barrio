@@ -1,5 +1,25 @@
 :host { display: block; min-width: 0; }
 
+.busqueda-con-lista {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.busqueda-con-lista .buscador { flex: 1 1 auto; min-width: 0; }
+.boton-catalogo {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 56px;
+  padding: 8px 12px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.catalogo-productos { min-width: 0; }
+.catalogo-productos h3 { color: var(--azul-oscuro); }
+
 .campo-pago {
   display: flex;
   flex-direction: column;
@@ -58,6 +78,8 @@
 }
 
 @media (max-width: 420px) {
+  .busqueda-con-lista { gap: 6px; }
+  .boton-catalogo { gap: 6px; padding: 8px; font-size: 15px; }
   .item-cabecera { flex-wrap: wrap; }
   .item-controles { flex-wrap: wrap; }
   .campo-monto { min-width: 0; }
