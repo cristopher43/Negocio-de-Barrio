@@ -146,6 +146,10 @@
           [(ngModel)]="cantidad"
         >
       </label>
+      <label class="campo">
+        <span class="etiqueta">Avisar cuando queden estas unidades</span>
+        <input type="number" name="stockMinimo" min="0" step="1" [(ngModel)]="stockMinimo">
+      </label>
       <p class="ayuda-texto">Luego de guardar, el dueño le pondrá precio en la sección de "Pendientes".</p>
     }
 

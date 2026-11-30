@@ -30,6 +30,7 @@ export class ProductoNuevo implements OnInit {
   // 'unidad' = con stock, 'monto' = por balanza (la pestaña del HTML usa 'monto')
   tipoVenta = 'unidad';
   cantidad: number | null = null;
+  stockMinimo = 5;
 
   async ngOnInit() {
     this.sesion = await obtenerSesion();
@@ -71,6 +72,10 @@ export class ProductoNuevo implements OnInit {
 
     if (esUnidad && (!this.cantidad || this.cantidad <= 0)) {
       this.error.set('Escribe cuántas unidades llegaron');
+      return;
+    }
+    if (esUnidad && (!Number.isInteger(this.stockMinimo) || this.stockMinimo < 0)) {
+      this.error.set('El mínimo de stock debe ser un número entero igual o mayor que cero.');
       return;
     }
 
@@ -140,6 +145,7 @@ export class ProductoNuevo implements OnInit {
         estado_precio: esUnidad ? 'pendiente' : 'activo',
         control_stock: esUnidad,
         stock: esUnidad ? this.cantidad : null,
+        stock_minimo: esUnidad ? this.stockMinimo : 0,
       })
       .select('id')
       .single();
@@ -169,6 +175,7 @@ export class ProductoNuevo implements OnInit {
     this.codigoBarra = '';
     this.tipoVenta = 'unidad';
     this.cantidad = null;
+    this.stockMinimo = 5;
     this.marcaId = '';
     this.marcaNueva = '';
   }
