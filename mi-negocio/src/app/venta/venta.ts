@@ -27,6 +27,12 @@ type FormaPago =
 
 type ClienteFiado = { id: string; nombre: string; telefono: string | null };
 type ProductoMasVendido = { id: string; unidades: number };
+type VentaCompletada = {
+  id: string;
+  total: number;
+  medioPago: FormaPago;
+  detalles: { nombre: string; cantidad: number; subtotal: number }[];
+};
 
 
 @Component({
@@ -54,6 +60,7 @@ export class Venta implements OnInit {
   telefonoClienteNuevo = '';
   aceptaPrivacidadFiado = false;
   guardandoVenta = signal(false);
+  ventaCompletada = signal<VentaCompletada | null>(null);
   private audioContext: AudioContext | null = null;
 
   get total(): number {
@@ -203,8 +210,16 @@ export class Venta implements OnInit {
     this.mensaje.set('Guardando venta...');
 
     const esFiado = this.formaPago() === 'fiado';
+    const medioPago = this.formaPago()!;
+    const totalVenta = this.total;
+    const productosVendidos = this.carrito().map((item) => ({
+      nombre: `${item.producto.marca} ${item.producto.nombre}`.trim(),
+      cantidad: item.cantidad,
+      subtotal: this.subtotal(item),
+    }));
+    let idVenta = '';
     try {
-      const { error } = await supabase.rpc('registrar_venta', {
+      const { data, error } = await supabase.rpc('registrar_venta', {
         p_id_negocio: this.sesion.idNegocio,
         p_medio_pago: this.formaPago(),
         p_items: this.carrito().map((item) => ({
@@ -222,6 +237,7 @@ export class Venta implements OnInit {
         this.mensaje.set(`No se pudo guardar la venta: ${error.message}`);
         return;
       }
+      idVenta = data;
     } catch {
       this.mensaje.set('No se pudo conectar con el servidor. Intenta nuevamente.');
       return;
@@ -237,7 +253,28 @@ export class Venta implements OnInit {
     this.telefonoClienteNuevo = '';
     this.aceptaPrivacidadFiado = false;
     if (esFiado) await this.cargarClientesFiado();
+    this.ventaCompletada.set({
+      id: idVenta,
+      total: totalVenta,
+      medioPago,
+      detalles: productosVendidos,
+    });
     this.mensaje.set('Venta guardada correctamente.');
+  }
+
+  etiquetaFormaPago(medioPago: FormaPago): string {
+    const etiquetas: Record<FormaPago, string> = {
+      efectivo: 'Efectivo',
+      tarjeta: 'Tarjeta',
+      transferencia: 'Transferencia',
+      fiado: 'Fiado',
+    };
+    return etiquetas[medioPago];
+  }
+
+  nuevaVenta() {
+    this.ventaCompletada.set(null);
+    this.mensaje.set('Busca un producto o escanéalo para agregarlo');
   }
 
   // Abre la cámara

@@ -3,12 +3,59 @@
     <a class="circulo" routerLink="/menu" aria-label="Volver al menú">
       <span class="material-symbols-outlined">arrow_back</span>
     </a>
-    <h1>Nueva Venta</h1>
+    <h1>{{ ventaCompletada() ? 'Venta realizada' : 'Nueva Venta' }}</h1>
     <app-usuario-avatar [sesion]="sesion"></app-usuario-avatar>
   </div>
 </header>
 
 <main class="pantalla">
+  @if (ventaCompletada(); as comprobante) {
+    <section class="confirmacion-venta tarjeta" aria-live="polite">
+      <div class="confirmacion-icono">
+        <span class="material-symbols-outlined">check_circle</span>
+      </div>
+      <h2>¡Venta realizada!</h2>
+      <p class="numero-comprobante">
+        <span class="material-symbols-outlined">receipt_long</span>
+        Comprobante {{ comprobante.id ? 'N.º ' + comprobante.id.slice(0, 8) : 'guardado' }}
+      </p>
+
+      <div class="total-comprobante">
+        <span>Total de la venta</span>
+        <strong>$ {{ formato(comprobante.total) }}</strong>
+        <span class="pago-comprobante">
+          <span class="material-symbols-outlined">payments</span>
+          {{ comprobante.medioPago === 'fiado' ? 'Anotado como fiado' : 'Pagado en ' + etiquetaFormaPago(comprobante.medioPago) }}
+        </span>
+      </div>
+
+      <div class="venta-guardada">
+        <span class="material-symbols-outlined">verified</span>
+        <p>La venta quedó guardada en el historial.</p>
+      </div>
+
+      <div class="detalle-comprobante">
+        <h3>Productos</h3>
+        @for (producto of comprobante.detalles; track $index) {
+          <div class="fila-comprobante">
+            <span>{{ producto.cantidad }} × {{ producto.nombre }}</span>
+            <strong>$ {{ formato(producto.subtotal) }}</strong>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="acciones-confirmacion">
+      <button class="boton verde" type="button" (click)="nuevaVenta()">
+        <span class="material-symbols-outlined">shopping_cart</span>
+        Nueva venta
+      </button>
+      <a class="boton claro" routerLink="/menu">
+        <span class="material-symbols-outlined">home</span>
+        Volver al menú
+      </a>
+    </div>
+  } @else {
   <div class="venta-grid">
 
     <!-- Columna izquierda: escanear y buscar -->
@@ -211,6 +258,7 @@
       </a>
     </div>
   </div>
+  }
 </main>
 
 <nav class="navegacion">
