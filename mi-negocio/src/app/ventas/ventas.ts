@@ -15,6 +15,7 @@ type Solicitud = {
   id: string; id_venta: string; motivo: string; monto: number; estado: string;
   fecha: string; motivo_rechazo: string | null;
 };
+type PeriodoVentas = 'hoy' | 'ayer' | 'semana';
 
 @Component({
   selector: 'app-ventas',
@@ -32,8 +33,31 @@ export class Ventas implements OnInit {
   error = signal('');
   formato = formatoMiles;
   fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+  periodoVentas = signal<PeriodoVentas>('hoy');
+  busquedaVentas = '';
 
   get esDueno() { return this.sesion?.rol === 'dueno'; }
+
+  get ventasFiltradas(): VentaRegistro[] {
+    const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+    const ayer = new Date(Date.now() - 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+    const periodo = this.periodoVentas();
+    const termino = this.busquedaVentas.trim().toLowerCase();
+    const haceUnaSemana = Date.now() - 7 * 86400000;
+
+    return this.ventas().filter((venta) => {
+      const fechaDia = new Date(venta.fecha).toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+      const cumplePeriodo = periodo === 'hoy'
+        ? fechaDia === hoy
+        : periodo === 'ayer'
+          ? fechaDia === ayer
+          : new Date(venta.fecha).getTime() >= haceUnaSemana;
+      const textoVenta = `${venta.id} ${venta.medio_pago} ${venta.estado} ${venta.detalles.map((d) => d.nombre).join(' ')}`.toLowerCase();
+      return cumplePeriodo && (!termino || textoVenta.includes(termino));
+    });
+  }
+
+  cambiarPeriodo(periodo: PeriodoVentas) { this.periodoVentas.set(periodo); }
 
   async ngOnInit() {
     this.sesion = await obtenerSesion();

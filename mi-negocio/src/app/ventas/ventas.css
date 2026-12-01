@@ -34,6 +34,15 @@
 .acciones button:focus-visible { outline: none; box-shadow: var(--foco); }
 .historial { display: grid; gap: 12px; }
 .historial-encabezado { margin-bottom: 2px; }
+.filtros-ventas { display: grid; gap: 12px; }
+.periodos-ventas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.periodos-ventas button { min-height: 48px; border: 1px solid var(--borde); border-radius: 9px; background: #fff; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+.periodos-ventas button.activo { border-color: var(--azul); background: var(--azul); color: #fff; }
+.periodos-ventas button:focus-visible { outline: none; box-shadow: var(--foco); }
+.buscar-venta { min-height: 54px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; color: var(--texto-suave); }
+.buscar-venta .material-symbols-outlined { color: var(--azul-oscuro); font-size: 24px; }
+.buscar-venta input { width: 100%; min-width: 0; min-height: 50px; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; }
+.buscar-venta:focus-within { box-shadow: var(--foco); }
 .total-registros { color: var(--texto-suave); font-size: 14px; }
 .venta { padding: clamp(16px, 3vw, 22px); display: grid; gap: 14px; }
 .total-venta { display: grid; gap: 3px; }
@@ -71,6 +80,8 @@
 
 @media (min-width: 760px) {
   .metricas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filtros-ventas { grid-template-columns: auto minmax(240px, 1fr); align-items: center; }
+  .buscar-venta { max-width: 420px; justify-self: end; width: 100%; }
   .historial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .historial-encabezado { grid-column: 1 / -1; }
 }

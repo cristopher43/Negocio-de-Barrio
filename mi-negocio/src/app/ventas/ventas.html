@@ -110,9 +110,21 @@
         <p class="etiqueta-seccion">ACTIVIDAD RECIENTE</p>
         <h2>Últimas ventas</h2>
       </div>
-      @if (ventas().length) {
-        <span class="total-registros">{{ ventas().length }} registros</span>
+      @if (ventasFiltradas.length) {
+        <span class="total-registros">{{ ventasFiltradas.length }} registros</span>
       }
+    </div>
+
+    <div class="filtros-ventas" aria-label="Filtrar ventas">
+      <div class="periodos-ventas" role="group" aria-label="Período">
+        <button type="button" [class.activo]="periodoVentas() === 'hoy'" [attr.aria-pressed]="periodoVentas() === 'hoy'" (click)="cambiarPeriodo('hoy')">Hoy</button>
+        <button type="button" [class.activo]="periodoVentas() === 'ayer'" [attr.aria-pressed]="periodoVentas() === 'ayer'" (click)="cambiarPeriodo('ayer')">Ayer</button>
+        <button type="button" [class.activo]="periodoVentas() === 'semana'" [attr.aria-pressed]="periodoVentas() === 'semana'" (click)="cambiarPeriodo('semana')">Semana</button>
+      </div>
+      <label class="buscar-venta">
+        <span class="material-symbols-outlined">search</span>
+        <input type="search" [(ngModel)]="busquedaVentas" placeholder="Buscar por comprobante o producto" aria-label="Buscar venta">
+      </label>
     </div>
 
     @if (cargando()) {
@@ -126,9 +138,15 @@
         <strong>Aún no hay ventas</strong>
         <p>Las ventas de los últimos 30 días aparecerán aquí.</p>
       </div>
+    } @else if (!ventasFiltradas.length) {
+      <div class="tarjeta mensaje-vacio">
+        <span class="material-symbols-outlined">search_off</span>
+        <strong>No encontramos ventas</strong>
+        <p>Prueba con otro período o término de búsqueda.</p>
+      </div>
     }
 
-    @for (venta of ventas(); track venta.id) {
+    @for (venta of ventasFiltradas; track venta.id) {
       <article class="tarjeta venta">
         <div class="cabecera-venta">
           <div class="total-venta">

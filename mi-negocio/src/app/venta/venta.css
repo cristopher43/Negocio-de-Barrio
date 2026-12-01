@@ -77,6 +77,29 @@
   margin-top: 2px;
 }
 
+.seleccion-pago { display: flex; flex-direction: column; gap: 12px; }
+.seleccion-pago h3 { font-size: 20px; line-height: 1.3; }
+.seleccion-pago > div:first-child p { margin-top: 4px; color: var(--texto-suave); }
+.opciones-pago { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opcion-pago { min-width: 0; min-height: 64px; padding: 10px; display: grid; grid-template-columns: 42px minmax(0, 1fr) 24px; align-items: center; gap: 8px; border: 2px solid var(--borde); border-radius: var(--radio); background: #fff; color: var(--texto); text-align: left; font: inherit; cursor: pointer; }
+.opcion-pago:focus-visible { outline: none; box-shadow: var(--foco); }
+.icono-pago { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--gris); color: var(--azul-oscuro); font-size: 26px; }
+.texto-pago { min-width: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.texto-pago strong, .texto-pago small { display: block; }
+.texto-pago small { margin-top: 2px; color: var(--texto-suave); font-size: 12px; font-weight: 600; }
+.marca-seleccion { color: #737785; font-size: 22px; }
+.opcion-pago.seleccionada { border-color: var(--azul); background: #eff4fc; }
+.opcion-pago.seleccionada .marca-seleccion { color: var(--azul); }
+.opcion-pago.efectivo.seleccionada { border-color: var(--verde); background: #e4f5e8; }
+.opcion-pago.efectivo.seleccionada .icono-pago, .opcion-pago.efectivo.seleccionada .marca-seleccion { color: var(--verde); }
+.opcion-pago.transferencia.seleccionada { border-color: var(--morado); background: #f1eaff; }
+.opcion-pago.transferencia.seleccionada .icono-pago, .opcion-pago.transferencia.seleccionada .marca-seleccion { color: var(--morado); }
+.opcion-pago.fiado.seleccionada { border-color: #a95100; background: #fff1e3; }
+.opcion-pago.fiado.seleccionada .icono-pago, .opcion-pago.fiado.seleccionada .marca-seleccion { color: #a95100; }
+.ayuda-pago { min-height: 52px; padding: 11px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radio); background: var(--gris); color: var(--texto-suave); }
+.ayuda-pago .material-symbols-outlined { flex: 0 0 auto; color: var(--azul-oscuro); font-size: 24px; }
+.ayuda-pago p { line-height: 1.4; }
+
 .confirmacion-venta {
   width: 100%;
   max-width: 560px;
@@ -290,6 +313,7 @@
   .item-controles { flex-wrap: wrap; }
   .campo-monto { min-width: 0; }
   .cantidad button { width: 44px; }
+  .opciones-pago { grid-template-columns: 1fr; }
 }
 
 @media (min-width: 1024px) {

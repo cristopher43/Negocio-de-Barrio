@@ -90,22 +90,9 @@
 
       @if (catalogoAbierto()) {
         <section class="catalogo-productos tarjeta" aria-label="Lista de productos">
-          @if (productosDestacados.length > 0) {
-            <h3 class="subtitulo">Más vendidos (últimos 30 días)</h3>
-            <div class="lista-resultados">
-              @for (p of productosDestacados; track p.id) {
-                <button class="fila-resultado" type="button" (click)="agregar(p)">
-                  <span class="icono-caja-suave material-symbols-outlined">trending_up</span>
-                  <span class="nombre">{{ p.marca }} {{ p.nombre }}</span>
-                  <span class="chip">Más vendido</span>
-                  <span class="precio-azul">{{ esPorMonto(p) ? 'Por monto' : '$ ' + formato(p.precio) }}</span>
-                </button>
-              }
-            </div>
-          }
-          <h3 class="subtitulo">{{ busqueda.trim() ? 'Otros resultados' : 'Todos los productos' }}</h3>
+          <h3 class="subtitulo">{{ busqueda.trim() ? 'Resultados' : 'Todos los productos' }}</h3>
           <div class="lista-resultados">
-            @for (p of productosRestantes; track p.id) {
+            @for (p of productosCatalogo; track p.id) {
               <button class="fila-resultado" type="button" (click)="agregar(p)">
                 <span class="icono-caja-suave material-symbols-outlined">inventory_2</span>
                 <span class="nombre">{{ p.marca }} {{ p.nombre }}</span>
@@ -113,9 +100,7 @@
                 <span class="material-symbols-outlined">add</span>
               </button>
             } @empty {
-              @if (productosDestacados.length === 0) {
-                <p class="subtitulo">{{ busqueda.trim() ? 'No encontramos ese producto.' : 'No hay productos activos.' }}</p>
-              }
+              <p class="subtitulo">{{ busqueda.trim() ? 'No encontramos ese producto.' : 'No hay productos activos.' }}</p>
             }
           </div>
         </section>
@@ -200,18 +185,42 @@
         <strong class="precio-azul">$ {{ formato(total) }}</strong>
       </section>
 
-      <label class="campo-pago">
-        Forma de pago
-        <select
-          [ngModel]="formaPago()"
-          (ngModelChange)="formaPago.set($event); clienteFiadoId = ''; clienteNuevo = false">
-          <option [ngValue]="null">Elige una opción</option>
-          <option value="efectivo">Efectivo</option>
-          <option value="tarjeta">Tarjeta</option>
-          <option value="transferencia">Transferencia</option>
-          <option value="fiado">Fiado</option>
-        </select>
-      </label>
+      <section class="seleccion-pago" aria-labelledby="titulo-forma-pago">
+        <div>
+          <h3 id="titulo-forma-pago">¿Cómo pagó el cliente?</h3>
+          <p>Selecciona una opción para registrar el pago.</p>
+        </div>
+        <div class="opciones-pago" role="group" aria-label="Forma de pago">
+          <button class="opcion-pago efectivo" [class.seleccionada]="formaPago() === 'efectivo'"
+                  [attr.aria-pressed]="formaPago() === 'efectivo'" type="button" (click)="seleccionarFormaPago('efectivo')">
+            <span class="icono-pago material-symbols-outlined">payments</span>
+            <span class="texto-pago">Efectivo</span>
+            <span class="marca-seleccion material-symbols-outlined">{{ formaPago() === 'efectivo' ? 'check_circle' : 'radio_button_unchecked' }}</span>
+          </button>
+          <button class="opcion-pago tarjeta-pago" [class.seleccionada]="formaPago() === 'tarjeta'"
+                  [attr.aria-pressed]="formaPago() === 'tarjeta'" type="button" (click)="seleccionarFormaPago('tarjeta')">
+            <span class="icono-pago material-symbols-outlined">credit_card</span>
+            <span class="texto-pago">Tarjeta</span>
+            <span class="marca-seleccion material-symbols-outlined">{{ formaPago() === 'tarjeta' ? 'check_circle' : 'radio_button_unchecked' }}</span>
+          </button>
+          <button class="opcion-pago transferencia" [class.seleccionada]="formaPago() === 'transferencia'"
+                  [attr.aria-pressed]="formaPago() === 'transferencia'" type="button" (click)="seleccionarFormaPago('transferencia')">
+            <span class="icono-pago material-symbols-outlined">account_balance</span>
+            <span class="texto-pago">Transferencia</span>
+            <span class="marca-seleccion material-symbols-outlined">{{ formaPago() === 'transferencia' ? 'check_circle' : 'radio_button_unchecked' }}</span>
+          </button>
+          <button class="opcion-pago fiado" [class.seleccionada]="formaPago() === 'fiado'"
+                  [attr.aria-pressed]="formaPago() === 'fiado'" type="button" (click)="seleccionarFormaPago('fiado')">
+            <span class="icono-pago material-symbols-outlined">handshake</span>
+            <span class="texto-pago"><strong>Fiado</strong><small>Anotar en libreta</small></span>
+            <span class="marca-seleccion material-symbols-outlined">{{ formaPago() === 'fiado' ? 'check_circle' : 'radio_button_unchecked' }}</span>
+          </button>
+        </div>
+        <div class="ayuda-pago" aria-live="polite">
+          <span class="material-symbols-outlined">{{ formaPago() === 'fiado' ? 'edit_note' : formaPago() === 'tarjeta' ? 'contactless' : formaPago() === 'transferencia' ? 'smartphone' : 'verified' }}</span>
+          <p>{{ descripcionFormaPago(formaPago()) }}</p>
+        </div>
+      </section>
 
       @if (formaPago() === 'fiado') {
         <section class="datos-fiado">
@@ -249,7 +258,7 @@
 
       <button class="boton verde" type="button" [disabled]="!puedeGuardar()" (click)="registrarVenta()">
         <span class="material-symbols-outlined">check_circle</span>
-        {{ guardandoVenta() ? 'Guardando...' : 'Guardar venta' }}
+        {{ guardandoVenta() ? 'Guardando...' : 'Confirmar venta' }}
       </button>
 
       <a class="boton gris" routerLink="/menu">
