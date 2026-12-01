@@ -54,6 +54,7 @@ export class Venta implements OnInit {
   telefonoClienteNuevo = '';
   aceptaPrivacidadFiado = false;
   guardandoVenta = signal(false);
+  private audioContext: AudioContext | null = null;
 
   get total(): number {
     return this.carrito().reduce((suma, item) => suma + this.subtotal(item), 0);
@@ -242,7 +243,42 @@ export class Venta implements OnInit {
   // Abre la cámara
   escanear() {
     this.mensaje.set('');
+    this.prepararAudio();
     this.escaneando.set(true);
+  }
+
+  private prepararAudio() {
+    try {
+      this.audioContext ??= new AudioContext();
+      if (this.audioContext.state === 'suspended') {
+        void this.audioContext.resume().catch(() => undefined);
+      }
+    } catch {
+      // Si el navegador no puede iniciar audio, la lectura del código sigue funcionando.
+    }
+  }
+
+  private reproducirSonidoEscaneo() {
+    const audio = this.audioContext;
+    if (!audio || audio.state !== 'running') return;
+
+    try {
+      const tono = audio.createOscillator();
+      const volumen = audio.createGain();
+      const ahora = audio.currentTime;
+
+      tono.type = 'sine';
+      tono.frequency.setValueAtTime(880, ahora);
+      volumen.gain.setValueAtTime(0.12, ahora);
+      volumen.gain.exponentialRampToValueAtTime(0.001, ahora + 0.12);
+
+      tono.connect(volumen);
+      volumen.connect(audio.destination);
+      tono.start(ahora);
+      tono.stop(ahora + 0.12);
+    } catch {
+      // El sonido es opcional: nunca debe impedir que se agregue el producto.
+    }
   }
 
   cerrarEscaner() {
@@ -259,6 +295,7 @@ export class Venta implements OnInit {
       return;
     }
 
+    this.reproducirSonidoEscaneo();
     this.agregar(producto);
     this.mensaje.set(`Agregado: ${producto.nombre}`);
   }
