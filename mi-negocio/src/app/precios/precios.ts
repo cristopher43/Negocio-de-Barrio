@@ -50,6 +50,7 @@ export class Precios implements OnInit {
   }
 
   async cargar() {
+    if (!this.sesion) return;
     // Guarda lo que el dueño ya escribió en otros productos
     const borradores = new Map(
       this.productos().map((p) => [p.id, p.nuevoPrecioTexto])
@@ -59,7 +60,9 @@ export class Precios implements OnInit {
       .from('producto')
       .select('id, nombre, precio, marca:marca(nombre)')
       .eq('estado_precio', 'activo')
+      .eq('activo', true)
       .neq('tipo_venta', 'valor')
+      .eq('id_negocio', this.sesion.idNegocio)
       .order('nombre');
 
     if (error) {
@@ -107,7 +110,8 @@ export class Precios implements OnInit {
     const { error: errorPrecio } = await supabase
       .from('producto')
       .update({ precio: nuevoPrecio })
-      .eq('id', p.id);
+      .eq('id', p.id)
+      .eq('id_negocio', this.sesion.idNegocio);
 
     if (errorPrecio) {
       this.error.set('No pude cambiar el precio: ' + errorPrecio.message);
@@ -130,6 +134,28 @@ export class Precios implements OnInit {
     p.nuevoPrecioTexto = '';
 
     this.mensaje.set(`Listo: ${p.nombre} ahora cuesta $${formatoMiles(nuevoPrecio)}`);
+    await this.cargar();
+  }
+
+  async borrarProducto(p: Producto) {
+    this.error.set('');
+    this.mensaje.set('');
+    if (!this.sesion || this.sesion.rol !== 'dueno') return;
+
+    const confirmado = window.confirm(
+      `¿Quitar ${p.marca} ${p.nombre} del catálogo? Ya no aparecerá al vender, pero las ventas anteriores se conservarán.`
+    );
+    if (!confirmado) return;
+
+    const { error } = await supabase.rpc('desactivar_producto', {
+      p_id_producto: p.id,
+    });
+
+    if (error) {
+      this.error.set('No pude quitar el producto: ' + error.message);
+      return;
+    }
+    this.mensaje.set(`${p.nombre} se quitó del catálogo. Las ventas anteriores se conservaron.`);
     await this.cargar();
   }
 }

@@ -286,12 +286,30 @@
   font-size: 22px;
 }
 
+.btn-borrar {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--rojo);
+  border-radius: var(--radio);
+  background: #fff;
+  color: var(--rojo);
+  cursor: pointer;
+}
+
+.btn-borrar:hover { background: var(--rojo-claro); }
+.btn-borrar:focus-visible { outline: none; box-shadow: var(--foco); }
+
 @media (max-width: 420px) {
   .card-producto-header { align-items: flex-start; gap: 10px; }
   .producto-avatar { width: 48px; height: 48px; flex-basis: 48px; }
   .nombre-prod { white-space: normal; overflow-wrap: anywhere; }
   .precio-anterior-wrap { flex-wrap: wrap; }
-  .card-producto-action { flex-wrap: wrap; }
-  .input-nuevo-wrap { flex: 1 1 150px; }
-  .btn-cambiar { flex: 1 1 100%; width: 100%; }
+  .card-producto-action { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+  .input-nuevo-wrap { min-width: 0; }
+  .btn-cambiar { grid-column: 1; width: 100%; min-width: 0; }
+  .btn-borrar { grid-column: 2; grid-row: 1 / span 2; width: 48px; height: auto; }
 }
