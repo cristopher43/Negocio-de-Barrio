@@ -1,36 +1,55 @@
-<h1>Fiados</h1>
+<header class="encabezado">
+  <div class="encabezado-interno">
+    <a class="circulo" routerLink="/menu" aria-label="Volver al menú"><span class="material-symbols-outlined">arrow_back</span></a>
+    <h1>Fiados</h1>
+  </div>
+</header>
 
-@if (cargando()) {
-  <p>Cargando fiados...</p>
-} @else if (error()) {
-  <p role="alert">{{ error() }}</p>
-} @else if (fiados().length === 0) {
-  <p>No hay fiados pendientes.</p>
-}
+<main class="pantalla">
+  @if (cargando()) {
+    <p class="tarjeta">Cargando fiados...</p>
+  } @else if (error()) {
+    <p class="tarjeta aviso-error" role="alert">{{ error() }}</p>
+  } @else if (fiados().length === 0) {
+    <p class="tarjeta">No hay fiados pendientes.</p>
+  }
 
-@for (fiado of fiados(); track fiado.id) {
-  <article>
-    <strong>{{fiado.nombreCliente}}</strong>
-    @if (fiado.telefono) { <p>Teléfono: {{fiado.telefono}}</p> }
-    <p>Debe: ${{ formato(fiado.saldoPendiente) }}</p>
-    <button type="button" (click)="abrirPago(fiado)">Registrar pago</button>
-    @if (clienteEnPago() === fiado.id) {
-      <form (ngSubmit)="registrarPago(fiado)">
-        <label>
-          Monto pagado
-          <input type="number" name="montoPago" min="1" [max]="fiado.saldoPendiente"
-                 step="1" required [(ngModel)]="montoPago">
-        </label>
-        <label>
-          Nota (opcional)
-          <input type="text" name="observacionPago" [(ngModel)]="observacionPago">
-        </label>
-        @if (errorPago()) { <p role="alert">{{ errorPago() }}</p> }
-        <button type="submit" [disabled]="guardandoPago()">
-          {{ guardandoPago() ? 'Guardando...' : 'Guardar pago' }}
-        </button>
-        <button type="button" (click)="cerrarPago()">Cancelar</button>
-      </form>
-    }
-  </article>
-}
+  @for (fiado of fiados(); track fiado.id) {
+    <article class="tarjeta fiado">
+      <div class="fiado-resumen">
+        <div>
+          <strong>{{ fiado.nombreCliente }}</strong>
+          @if (fiado.telefono) { <p class="ayuda-texto">Teléfono: {{ fiado.telefono }}</p> }
+        </div>
+        <p class="fiado-saldo">Debe: ${{ formato(fiado.saldoPendiente) }}</p>
+      </div>
+      <button class="boton claro" type="button" (click)="abrirPago(fiado)">Registrar pago</button>
+      @if (clienteEnPago() === fiado.id) {
+        <form class="formulario-pago" (ngSubmit)="registrarPago(fiado)">
+          <label class="campo">
+            <span class="etiqueta">Monto pagado</span>
+            <input type="number" name="montoPago" min="1" [max]="fiado.saldoPendiente"
+                   step="1" required [(ngModel)]="montoPago">
+          </label>
+          <label class="campo">
+            <span class="etiqueta">Nota (opcional)</span>
+            <input type="text" name="observacionPago" [(ngModel)]="observacionPago">
+          </label>
+          @if (errorPago()) { <p class="aviso-error" role="alert">{{ errorPago() }}</p> }
+          <button class="boton verde" type="submit" [disabled]="guardandoPago()">
+            {{ guardandoPago() ? 'Guardando...' : 'Guardar pago' }}
+          </button>
+          <button class="boton gris" type="button" (click)="cerrarPago()">Cancelar</button>
+        </form>
+      }
+    </article>
+  }
+  <a class="boton gris" routerLink="/menu">Volver al menú</a>
+</main>
+
+<nav class="navegacion">
+  <a routerLink="/menu"><span class="material-symbols-outlined">grid_view</span>Menú</a>
+  <a routerLink="/vender"><span class="material-symbols-outlined">point_of_sale</span>Venta</a>
+  <a class="activo" routerLink="/fiados"><span class="material-symbols-outlined">receipt_long</span>Fiados</a>
+  <a routerLink="/precios"><span class="material-symbols-outlined">sell</span>Precios</a>
+</nav>

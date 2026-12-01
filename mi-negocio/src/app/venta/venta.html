@@ -20,11 +20,18 @@
 
       <div class="separador"><span>o</span></div>
 
-      <label class="buscador">
-        <span class="material-symbols-outlined">search</span>
-        <input type="text" [(ngModel)]="busqueda" placeholder="Buscar producto..."
-               aria-label="Buscar producto">
-      </label>
+      <div class="busqueda-con-lista">
+        <label class="buscador">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" [(ngModel)]="busqueda" placeholder="Buscar producto..."
+                 aria-label="Buscar producto">
+        </label>
+        <button class="boton claro boton-catalogo" type="button"
+                (click)="alternarCatalogo()" [attr.aria-expanded]="catalogoAbierto()">
+          <span class="material-symbols-outlined">{{ catalogoAbierto() ? 'close' : 'list' }}</span>
+          {{ catalogoAbierto() ? 'Cerrar' : 'Todos' }}
+        </button>
+      </div>
 
       @if (mensaje()) {
         <p class="aviso-info">{{ mensaje() }}</p>
@@ -34,7 +41,40 @@
         <app-escaner (leido)="alLeer($event)" (cerrado)="cerrarEscaner()"></app-escaner>
       }
 
-      @if (busqueda.trim()) {
+      @if (catalogoAbierto()) {
+        <section class="catalogo-productos tarjeta" aria-label="Lista de productos">
+          @if (productosDestacados.length > 0) {
+            <h3 class="subtitulo">Más vendidos (últimos 30 días)</h3>
+            <div class="lista-resultados">
+              @for (p of productosDestacados; track p.id) {
+                <button class="fila-resultado" type="button" (click)="agregar(p)">
+                  <span class="icono-caja-suave material-symbols-outlined">trending_up</span>
+                  <span class="nombre">{{ p.marca }} {{ p.nombre }}</span>
+                  <span class="chip">Más vendido</span>
+                  <span class="precio-azul">{{ esPorMonto(p) ? 'Por monto' : '$ ' + formato(p.precio) }}</span>
+                </button>
+              }
+            </div>
+          }
+          <h3 class="subtitulo">{{ busqueda.trim() ? 'Otros resultados' : 'Todos los productos' }}</h3>
+          <div class="lista-resultados">
+            @for (p of productosRestantes; track p.id) {
+              <button class="fila-resultado" type="button" (click)="agregar(p)">
+                <span class="icono-caja-suave material-symbols-outlined">inventory_2</span>
+                <span class="nombre">{{ p.marca }} {{ p.nombre }}</span>
+                <span class="precio-azul">{{ esPorMonto(p) ? 'Por monto' : '$ ' + formato(p.precio) }}</span>
+                <span class="material-symbols-outlined">add</span>
+              </button>
+            } @empty {
+              @if (productosDestacados.length === 0) {
+                <p class="subtitulo">{{ busqueda.trim() ? 'No encontramos ese producto.' : 'No hay productos activos.' }}</p>
+              }
+            }
+          </div>
+        </section>
+      }
+
+      @if (busqueda.trim() && !catalogoAbierto()) {
         <h3 class="subtitulo">Sugerencias rápidas</h3>
         <div class="lista-resultados">
           @for (p of resultados; track p.id) {
@@ -182,10 +222,10 @@
     <span class="material-symbols-outlined">point_of_sale</span>
     Venta
   </a>
-  <span>
+  <a routerLink="/fiados">
     <span class="material-symbols-outlined">receipt_long</span>
     Fiados
-  </span>
+  </a>
   <a routerLink="/precios">
     <span class="material-symbols-outlined">sell</span>
     Precios

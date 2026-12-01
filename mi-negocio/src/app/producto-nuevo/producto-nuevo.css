@@ -94,3 +94,10 @@
   color: var(--texto-suave);
   margin-top: 2px;
 }
+
+@media (max-width: 420px) {
+  .pestanas-modo { grid-template-columns: 1fr; }
+  .pestana-btn { justify-content: flex-start; text-align: left; }
+  .banner-modo { align-items: flex-start; }
+  .banner-texto { min-width: 0; }
+}

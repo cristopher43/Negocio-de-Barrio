@@ -1,5 +1,26 @@
 .resumen, .venta { margin-bottom: 1rem; }
-.resumen label { display: flex; gap: .75rem; align-items: center; }
-.cabecera-venta, .acciones, .fila { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.resumen label { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.resumen input { min-height: 44px; max-width: 100%; }
+.cabecera-venta, .acciones, .fila { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; min-width: 0; }
 .cabecera-venta strong { font-size: 1.25rem; }
 .error { color: #a40018; }
+.venta > p { overflow-wrap: anywhere; }
+.acciones button, .fila button {
+  min-height: 44px;
+  flex: 1 1 130px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--azul-claro);
+  color: var(--azul-oscuro);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.acciones button:focus-visible, .fila button:focus-visible { outline: none; box-shadow: var(--foco); }
+
+@media (max-width: 420px) {
+  .resumen label { align-items: stretch; flex-direction: column; }
+  .acciones, .fila { align-items: stretch; }
+  .cabecera-venta { align-items: flex-start; flex-direction: column; }
+}

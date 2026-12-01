@@ -1,107 +1,92 @@
-.menu {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 24px;
-  font-family: Arial, sans-serif;
-  text-align: center;
+:host { display: block; min-width: 0; }
+
+.busqueda-con-lista {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
 }
 
-h1 {
-  color: #0c447c;
-  font-size: 32px;
-  margin-bottom: 4px;
+.busqueda-con-lista .buscador { flex: 1 1 auto; min-width: 0; }
+.boton-catalogo {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 56px;
+  padding: 8px 12px;
+  font-size: 16px;
+  white-space: nowrap;
 }
 
-.saludo {
-  font-size: 20px;
-  color: #444;
-  margin-bottom: 28px;
-}
-
-.boton {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 22px;
-  margin-bottom: 16px;
-  font-size: 22px;
-  font-weight: bold;
-  color: white;
-  border: none;
-  border-radius: 14px;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.buscador {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 18px;
-  margin-bottom: 16px;
-  font-size: 22px;
-  border: 2px solid #1f6fd1;
-  border-radius: 14px;
-}
-
-.verde { background: #3b8d3b; }
-.morado { background: #7b4fd1; }
-.azul { background: #1f6fd1; }
-.gris { background: #6b6b6b; }
-
-.rojo { background: #b00020; }
-
-.cantidad {
-  font-size: 22px;
-  font-weight: bold;
-  min-width: 30px;
-  text-align: center;
-}
-
-.total {
-  font-size: 28px;
-  font-weight: bold;
-  color: #0c447c;
-  margin-top: 20px;
-}
+.catalogo-productos { min-width: 0; }
+.catalogo-productos h3 { color: var(--azul-oscuro); }
 
 .campo-pago {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  margin: 16px 0;
-  color: #23384d;
-  font-weight: 600;
+  margin: 0;
+  color: var(--texto);
+  font-weight: 700;
 }
 
 .campo-pago select,
 .campo-pago input {
-  box-sizing: border-box;
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   padding: 10px 12px;
-  border: 1px solid #aab8c5;
-  border-radius: 10px;
-  background: white;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  background: #fff;
+  color: var(--texto);
   font: inherit;
 }
 
-.datos-fiado {
-  margin: 16px 0;
-  padding: 16px;
-  border: 1px solid #d8e2ec;
-  border-radius: 12px;
-  background: #f7fafc;
+.campo-pago :focus-visible,
+.consentimiento input:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
 }
 
-.datos-fiado h3 { margin: 0 0 12px; color: #0c447c; }
+.datos-fiado {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: #f7f9ff;
+}
+
+.datos-fiado h3 {
+  color: var(--azul-oscuro);
+  font-size: clamp(17px, 2.2vw, 20px);
+}
 
 .consentimiento {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin: 12px 0;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-.consentimiento input { width: 20px; height: 20px; flex: 0 0 auto; }
+.consentimiento input {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  margin-top: 2px;
+}
 
-.boton:disabled { cursor: not-allowed; opacity: .55; }
+@media (max-width: 420px) {
+  .busqueda-con-lista { gap: 6px; }
+  .boton-catalogo { gap: 6px; padding: 8px; font-size: 15px; }
+  .item-cabecera { flex-wrap: wrap; }
+  .item-controles { flex-wrap: wrap; }
+  .campo-monto { min-width: 0; }
+  .cantidad button { width: 44px; }
+}
+
+@media (min-width: 1024px) {
+  .venta-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .columna { position: relative; }
+}

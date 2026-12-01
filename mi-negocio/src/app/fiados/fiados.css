@@ -1,0 +1,14 @@
+:host { display: block; min-width: 0; }
+
+.fiado { min-width: 0; }
+.fiado-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fiado-resumen > div { min-width: 0; }
+.fiado-resumen strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.fiado-saldo { color: var(--azul-oscuro); font-weight: 800; }
+.formulario-pago { display: grid; gap: 12px; min-width: 0; }

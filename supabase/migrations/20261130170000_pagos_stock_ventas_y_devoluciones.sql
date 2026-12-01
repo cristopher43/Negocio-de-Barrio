@@ -225,30 +225,49 @@ alter table public.venta enable row level security;
 alter table public.detalle_venta enable row level security;
 alter table public.pago_fiado enable row level security;
 
+-- Devuelve el negocio del usuario autenticado, sin depender de una política
+-- preexistente en la tabla usuario.
+create or replace function public.id_negocio_usuario_actual()
+returns uuid
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, auth
+as $function$
+  select u.id_negocio
+    from public.usuario u
+   where u.id = auth.uid()
+     and u.activo = true
+   limit 1;
+$function$;
+
+revoke all on function public.id_negocio_usuario_actual() from public, anon;
+grant execute on function public.id_negocio_usuario_actual() to authenticated;
+
 drop policy if exists venta_select_mi_negocio on public.venta;
 create policy venta_select_mi_negocio on public.venta
-  for select to authenticated using (id_negocio = public.mi_negocio());
+  for select to authenticated using (id_negocio = public.id_negocio_usuario_actual());
 
 drop policy if exists detalle_venta_select_mi_negocio on public.detalle_venta;
 create policy detalle_venta_select_mi_negocio on public.detalle_venta
   for select to authenticated using (exists (
-    select 1 from public.venta v where v.id = id_venta and v.id_negocio = public.mi_negocio()
+    select 1 from public.venta v where v.id = id_venta and v.id_negocio = public.id_negocio_usuario_actual()
   ));
 
 drop policy if exists pago_fiado_select_mi_negocio on public.pago_fiado;
 create policy pago_fiado_select_mi_negocio on public.pago_fiado
   for select to authenticated using (exists (
-    select 1 from public.cliente_fiado c where c.id = id_cliente and c.id_negocio = public.mi_negocio()
+    select 1 from public.cliente_fiado c where c.id = id_cliente and c.id_negocio = public.id_negocio_usuario_actual()
   ));
 
 drop policy if exists devolucion_select_mi_negocio on public.devolucion;
 create policy devolucion_select_mi_negocio on public.devolucion
-  for select to authenticated using (id_negocio = public.mi_negocio());
+  for select to authenticated using (id_negocio = public.id_negocio_usuario_actual());
 
 drop policy if exists detalle_devolucion_select_mi_negocio on public.detalle_devolucion;
 create policy detalle_devolucion_select_mi_negocio on public.detalle_devolucion
   for select to authenticated using (exists (
-    select 1 from public.devolucion d where d.id = id_devolucion and d.id_negocio = public.mi_negocio()
+    select 1 from public.devolucion d where d.id = id_devolucion and d.id_negocio = public.id_negocio_usuario_actual()
   ));
 
 create or replace function public.solicitar_devolucion(

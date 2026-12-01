@@ -1,0 +1,6 @@
+:host { display: block; min-width: 0; }
+
+@media (min-width: 800px) {
+  .pantalla { max-width: 620px; }
+  .pantalla > .tarjeta:first-child { padding: 32px; }
+}

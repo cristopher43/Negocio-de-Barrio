@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { supabase } from '../supabase';
 import { obtenerSesion } from '../sesion';
 import { formatoMiles, soloNumero } from '../formato';
@@ -12,7 +13,7 @@ type Fiado ={
 };
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   selector: 'app-fiados',
   styleUrl: './fiados.css',
   templateUrl: './fiados.html',

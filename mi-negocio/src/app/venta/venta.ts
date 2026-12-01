@@ -26,6 +26,7 @@ type FormaPago =
   | 'fiado';
 
 type ClienteFiado = { id: string; nombre: string; telefono: string | null };
+type ProductoMasVendido = { id: string; unidades: number };
 
 
 @Component({
@@ -39,6 +40,8 @@ export class Venta implements OnInit {
   productos = signal<Producto[]>([]);
   carrito = signal<ItemCarrito[]>([]);
   escaneando = signal(false);
+  catalogoAbierto = signal(false);
+  masVendidos = signal<ProductoMasVendido[]>([]);
   busqueda = '';
   sesion: Sesion | null = null;
 
@@ -51,6 +54,7 @@ export class Venta implements OnInit {
   telefonoClienteNuevo = '';
   aceptaPrivacidadFiado = false;
   guardandoVenta = signal(false);
+  private audioContext: AudioContext | null = null;
 
   get total(): number {
     return this.carrito().reduce((suma, item) => suma + this.subtotal(item), 0);
@@ -63,6 +67,24 @@ export class Venta implements OnInit {
     return this.productos().filter((p) =>
       `${p.marca} ${p.nombre}`.toLowerCase().includes(texto)
     );
+  }
+
+  private get productosFiltrados() {
+    const texto = this.busqueda.trim().toLowerCase();
+    if (!texto) return this.productos();
+    return this.productos().filter((p) => `${p.marca} ${p.nombre}`.toLowerCase().includes(texto));
+  }
+
+  get productosDestacados(): Producto[] {
+    return this.masVendidos()
+      .slice(0, 5)
+      .map((vendido) => this.productos().find((p) => p.id === vendido.id))
+      .filter((p): p is Producto => !!p && this.productosFiltrados.some((coincide) => coincide.id === p.id));
+  }
+
+  get productosRestantes(): Producto[] {
+    const idsDestacados = new Set(this.productosDestacados.map((p) => p.id));
+    return this.productosFiltrados.filter((p) => !idsDestacados.has(p.id));
   }
 
   esPorMonto(producto: Producto): boolean {
@@ -107,7 +129,47 @@ export class Venta implements OnInit {
       }))
     );
     this.mensaje.set('Busca un producto o escanéalo para agregarlo');
+    await this.cargarMasVendidos();
     await this.cargarClientesFiado();
+  }
+
+  async cargarMasVendidos() {
+    if (!this.sesion) return;
+    const desde = new Date();
+    desde.setDate(desde.getDate() - 30);
+
+    const { data: ventas, error: errorVentas } = await supabase
+      .from('venta')
+      .select('id')
+      .eq('id_negocio', this.sesion.idNegocio)
+      .eq('estado', 'confirmada')
+      .gte('fecha', desde.toISOString())
+      .order('fecha', { ascending: false })
+      .limit(1000);
+    if (errorVentas || !ventas?.length) return;
+
+    const { data: detalles, error: errorDetalles } = await supabase
+      .from('detalle_venta')
+      .select('id_producto, cantidad')
+      .in('id_venta', ventas.map((venta) => venta.id));
+    if (errorDetalles || !detalles) return;
+
+    const cantidades = new Map<string, number>();
+    for (const detalle of detalles) {
+      cantidades.set(
+        detalle.id_producto,
+        (cantidades.get(detalle.id_producto) ?? 0) + Number(detalle.cantidad)
+      );
+    }
+    this.masVendidos.set(
+      [...cantidades.entries()]
+        .map(([id, unidades]) => ({ id, unidades }))
+        .sort((a, b) => b.unidades - a.unidades)
+    );
+  }
+
+  alternarCatalogo() {
+    this.catalogoAbierto.update((abierto) => !abierto);
   }
 
   async cargarClientesFiado() {
@@ -181,7 +243,42 @@ export class Venta implements OnInit {
   // Abre la cámara
   escanear() {
     this.mensaje.set('');
+    this.prepararAudio();
     this.escaneando.set(true);
+  }
+
+  private prepararAudio() {
+    try {
+      this.audioContext ??= new AudioContext();
+      if (this.audioContext.state === 'suspended') {
+        void this.audioContext.resume().catch(() => undefined);
+      }
+    } catch {
+      // Si el navegador no puede iniciar audio, la lectura del código sigue funcionando.
+    }
+  }
+
+  private reproducirSonidoEscaneo() {
+    const audio = this.audioContext;
+    if (!audio || audio.state !== 'running') return;
+
+    try {
+      const tono = audio.createOscillator();
+      const volumen = audio.createGain();
+      const ahora = audio.currentTime;
+
+      tono.type = 'sine';
+      tono.frequency.setValueAtTime(880, ahora);
+      volumen.gain.setValueAtTime(0.12, ahora);
+      volumen.gain.exponentialRampToValueAtTime(0.001, ahora + 0.12);
+
+      tono.connect(volumen);
+      volumen.connect(audio.destination);
+      tono.start(ahora);
+      tono.stop(ahora + 0.12);
+    } catch {
+      // El sonido es opcional: nunca debe impedir que se agregue el producto.
+    }
   }
 
   cerrarEscaner() {
@@ -198,6 +295,7 @@ export class Venta implements OnInit {
       return;
     }
 
+    this.reproducirSonidoEscaneo();
     this.agregar(producto);
     this.mensaje.set(`Agregado: ${producto.nombre}`);
   }

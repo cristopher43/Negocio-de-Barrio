@@ -219,6 +219,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .input-nuevo-wrap {
@@ -283,4 +284,14 @@
 
 .btn-cambiar .material-symbols-outlined {
   font-size: 22px;
+}
+
+@media (max-width: 420px) {
+  .card-producto-header { align-items: flex-start; gap: 10px; }
+  .producto-avatar { width: 48px; height: 48px; flex-basis: 48px; }
+  .nombre-prod { white-space: normal; overflow-wrap: anywhere; }
+  .precio-anterior-wrap { flex-wrap: wrap; }
+  .card-producto-action { flex-wrap: wrap; }
+  .input-nuevo-wrap { flex: 1 1 150px; }
+  .btn-cambiar { flex: 1 1 100%; width: 100%; }
 }

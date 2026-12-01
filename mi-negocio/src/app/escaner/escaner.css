@@ -15,10 +15,17 @@
 
 video {
   width: 100%;
+  max-height: min(55vh, 520px);
   display: block;
   aspect-ratio: 4 / 3;
   object-fit: contain;
   background: #000;
+}
+
+@media (max-width: 420px) {
+  .escaner { gap: 10px; }
+  .marco { border-width: 2px; }
+  video { aspect-ratio: 3 / 4; }
 }
 
 /* Guía visual láser para apuntar el código de barras */
