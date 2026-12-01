@@ -32,7 +32,6 @@ export class Ventas implements OnInit {
   error = signal('');
   formato = formatoMiles;
   fecha = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
-  motivo = new Map<string, string>();
 
   get esDueno() { return this.sesion?.rol === 'dueno'; }
 
@@ -76,7 +75,7 @@ export class Ventas implements OnInit {
     this.ventas.set(ventas as VentaRegistro[]);
     this.anulaciones.set(ventas.filter(v => v.estado === 'pendiente_anulacion') as VentaRegistro[]);
 
-    const { data: devoluciones, error: errorDev } = await supabase.from('devolucion')
+    const { data: devoluciones, error: errorDev } = await supabase.from('solicitud_devolucion')
       .select('id,id_venta,motivo,monto,estado,fecha,motivo_rechazo')
       .eq('id_negocio', this.sesion.idNegocio).eq('estado', 'pendiente').order('fecha');
     if (errorDev && this.esDueno) this.error.set('No pude cargar las solicitudes pendientes.');
