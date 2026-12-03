@@ -79,8 +79,7 @@ export class Ventas implements OnInit {
       .eq('id_negocio', this.sesion.idNegocio).gte('fecha', desde)
       .order('fecha', { ascending: false }).limit(100);
     if (error) {
-      console.error('Error real al cargar las ventas desde Supabase:', error);
-      this.error.set(`No pude cargar las ventas: ${error.message} (código ${error.code}).`);
+      this.error.set('No pude cargar las ventas. Intenta nuevamente.');
       this.cargando.set(false);
       return;
     }
