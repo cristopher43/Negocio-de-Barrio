@@ -1,37 +1,60 @@
+<header class="encabezado">
+  <div class="encabezado-interno">
+    <button class="circulo" type="button" (click)="volver()" aria-label="Volver">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1>Términos de Uso</h1>
+    <span class="circulo oscuro" aria-hidden="true">
+      <span class="material-symbols-outlined">gavel</span>
+    </span>
+  </div>
+</header>
+
 <main class="menu">
-  <h1>Términos de Uso</h1>
-  <p class="texto">
-    Versión {{ config.versionTerminos }} · Fecha de vigencia: {{ config.fechaVigencia }}
-  </p>
+  <div class="meta-legal">
+    <span class="chip">Versión {{ config.versionTerminos }}</span>
+    <span class="ayuda-texto">Vigencia: {{ config.fechaVigencia }}</span>
+  </div>
 
-  <h2>1. Responsable del servicio</h2>
-  <p class="texto">
-    La aplicación "Mi Negocio" es administrada por {{ config.responsable.nombre }},
-    RUT {{ config.responsable.rut }}, con domicilio en {{ config.responsable.domicilio }}
-    y correo de contacto {{ config.responsable.correo }}.
-  </p>
+  <section class="bloque-legal">
+    <h2>1. Responsable del servicio</h2>
+    <p class="texto">
+      La aplicación "Mi Negocio" es administrada por {{ config.responsable.nombre }},
+      RUT {{ config.responsable.rut }}, con domicilio en {{ config.responsable.domicilio }}
+      y correo de contacto {{ config.responsable.correo }}.
+    </p>
+  </section>
 
-  <h2>2. Uso de la aplicación</h2>
-  <p class="texto">
-    [TEXTO DE EJEMPLO] Esta herramienta permite registrar ventas, inventario, clientes con fiado,
-    pagos y devoluciones del negocio autorizado. Cada persona usuaria es responsable de mantener la
-    confidencialidad de su clave y usar la cuenta únicamente para las labores asignadas por el dueño.
-  </p>
+  <section class="bloque-legal">
+    <h2>2. Uso de la aplicación</h2>
+    <p class="texto">
+      [TEXTO DE EJEMPLO] Esta herramienta permite registrar ventas, inventario, clientes con fiado,
+      pagos y devoluciones del negocio autorizado. Cada persona usuaria es responsable de mantener la
+      confidencialidad de su clave y usar la cuenta únicamente para las labores asignadas por el dueño.
+    </p>
+  </section>
 
-  <h2>3. Cuentas y roles</h2>
-  <p class="texto">
-    [TEXTO DE EJEMPLO] Las cuentas de dueño son habilitadas por el equipo administrador y las cuentas
-    de trabajador son creadas por el dueño del negocio. El dueño puede desactivar el acceso de un
-    trabajador en cualquier momento sin eliminar el historial contable ni de ventas.
-  </p>
+  <section class="bloque-legal">
+    <h2>3. Cuentas y roles</h2>
+    <p class="texto">
+      [TEXTO DE EJEMPLO] Las cuentas de dueño son habilitadas por el equipo administrador y las cuentas
+      de trabajador son creadas por el dueño del negocio. El dueño puede desactivar el acceso de un
+      trabajador en cualquier momento sin eliminar el historial contable ni de ventas.
+    </p>
+  </section>
 
-  <h2>4. Privacidad y normativa aplicable</h2>
-  <p class="texto">
-    El tratamiento de datos personales se rige por el <a routerLink="/privacidad">Aviso de Privacidad</a>
-    (versión {{ config.versionPrivacidad }}) y la normativa chilena vigente: Ley 19.628 sobre
-    protección de la vida privada. La Ley 21.719 tiene entrada en vigencia fijada para el 15 de
-    octubre de 2027 según la Ley 21.855.
-  </p>
+  <section class="bloque-legal">
+    <h2>4. Privacidad y normativa aplicable</h2>
+    <p class="texto">
+      El tratamiento de datos personales se rige por el <a routerLink="/privacidad">Aviso de Privacidad</a>
+      (versión {{ config.versionPrivacidad }}) y la normativa chilena vigente: Ley 19.628 sobre
+      protección de la vida privada. La Ley 21.719 tiene entrada en vigencia fijada para el 15 de
+      octubre de 2027 según la Ley 21.855.
+    </p>
+  </section>
 
-  <a class="boton gris" routerLink="/menu">← Volver</a>
+  <button class="boton gris" type="button" (click)="volver()">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Volver
+  </button>
 </main>

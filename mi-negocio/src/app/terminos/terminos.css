@@ -1,1 +1,55 @@
-/* Usa estilos globales de la aplicación */
+:host { display: block; min-width: 0; }
+
+.menu {
+  width: min(100% - 24px, 760px);
+  min-width: 0;
+  margin: 24px auto 40px;
+  padding: clamp(18px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.meta-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.bloque-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bloque-legal h2 {
+  color: var(--azul-oscuro);
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+}
+
+.texto {
+  color: var(--texto);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.menu a:not(.boton) {
+  color: var(--azul-oscuro);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .menu {
+    width: calc(100% - 20px);
+    margin: 12px auto 28px;
+    padding: 16px;
+  }
+}
