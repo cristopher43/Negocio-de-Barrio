@@ -34,18 +34,18 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // 3. Solo el dueño puede crear trabajadores
+  // 3. Solo el dueño activo puede crear trabajadores
   const { data: dueno, error: errorDueno } = await admin
     .from('usuario')
-    .select('id_negocio, rol')
+    .select('id_negocio, rol, activo')
     .eq('id', datosUsuario.user.id)
     .single();
-  if (errorDueno || !dueno || dueno.rol !== 'dueno') {
+  if (errorDueno || !dueno || dueno.activo !== true || dueno.rol !== 'dueno') {
     return responder({ error: 'Solo el dueño puede crear trabajadores' }, 403);
   }
 
-  // 4. Revisar los datos
-  let body: { correo?: string; clave?: string; nombre?: string; aceptaPrivacidad?: boolean };
+  // 4. Revisar los datos (el trabajador acepta Términos y Privacidad en su primer ingreso)
+  let body: { correo?: string; clave?: string; nombre?: string };
   try {
     body = await req.json();
   } catch {
@@ -59,9 +59,6 @@ Deno.serve(async (req: Request) => {
   if (!correo.includes('@')) return responder({ error: 'Correo no válido' }, 400);
   if (clave.length < 8) return responder({ error: 'La clave debe tener al menos 8 caracteres' }, 400);
   if (!nombre) return responder({ error: 'Escribe el nombre del trabajador' }, 400);
-  if (body.aceptaPrivacidad !== true) {
-    return responder({ error: 'Debe aceptar el aviso de privacidad' }, 400);
-  }
 
   // 5. Crear la cuenta en Auth
   const { data: creado, error: errorCrear } = await admin.auth.admin.createUser({

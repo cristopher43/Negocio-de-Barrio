@@ -1,0 +1,53 @@
+<header class="encabezado">
+  <div class="encabezado-interno">
+    @if (!esRecuperacion()) {
+      <a class="circulo" routerLink="/menu" aria-label="Volver al menú">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+    } @else {
+      <span class="espacio"></span>
+    }
+    <h1>{{ esRecuperacion() ? 'Nueva clave' : 'Cambiar clave' }}</h1>
+    <span class="circulo oscuro" aria-hidden="true">
+      <span class="material-symbols-outlined">lock_reset</span>
+    </span>
+  </div>
+</header>
+
+<main class="pantalla">
+  <section class="tarjeta">
+    <h2>{{ esRecuperacion() ? 'Crea tu nueva clave' : 'Actualiza tu clave de acceso' }}</h2>
+    <p class="subtitulo">Usa al menos 8 caracteres que puedas recordar fácilmente.</p>
+
+    <label class="campo">
+      <span class="etiqueta">Nueva clave</span>
+      <input type="password" name="nuevaClave" autocomplete="new-password" [(ngModel)]="nuevaClave">
+    </label>
+
+    <label class="campo">
+      <span class="etiqueta">Repetir nueva clave</span>
+      <input type="password" name="confirmacion" autocomplete="new-password" [(ngModel)]="confirmacion">
+    </label>
+
+    @if (mensaje()) {
+      <p class="aviso-info" role="status">{{ mensaje() }}</p>
+    }
+
+    @if (error()) {
+      <div class="aviso-error" role="alert">
+        <span class="material-symbols-outlined">error</span>
+        <p>{{ error() }}</p>
+      </div>
+    }
+
+    <button class="boton verde" type="button" [disabled]="guardando()" (click)="guardar()">
+      <span class="material-symbols-outlined">save</span>
+      {{ guardando() ? 'Guardando...' : 'Guardar nueva clave' }}
+    </button>
+
+    <a class="boton gris" [routerLink]="esRecuperacion() ? '/login' : '/menu'">
+      <span class="material-symbols-outlined">arrow_back</span>
+      {{ esRecuperacion() ? 'Volver al ingreso' : 'Volver al menú' }}
+    </a>
+  </section>
+</main>

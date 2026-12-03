@@ -21,7 +21,6 @@ export class Trabajadores implements OnInit {
   nombre = '';
   correo = '';
   clave = '';
-  aceptaPrivacidad = false;
 
   sesion: { idUsuario: string; idNegocio: string; rol: string } | null = null;
 
@@ -51,21 +50,26 @@ export class Trabajadores implements OnInit {
   async crear() {
     this.error.set('');
     this.mensaje.set('');
+
+    if (!this.nombre.trim() || !this.correo.trim() || this.clave.length < 8) {
+      this.error.set('Completa nombre, correo y una clave temporal de al menos 8 caracteres.');
+      return;
+    }
+
     this.guardando.set(true);
 
-    const { data, error } = await supabase.functions.invoke('crear-trabajador', {
+    // El trabajador aceptará Términos y Privacidad con su propia cuenta en su primer ingreso.
+    const { error } = await supabase.functions.invoke('crear-trabajador', {
       body: {
-        nombre: this.nombre,
-        correo: this.correo,
+        nombre: this.nombre.trim(),
+        correo: this.correo.trim(),
         clave: this.clave,
-        aceptaPrivacidad: this.aceptaPrivacidad,
       },
     });
 
     this.guardando.set(false);
 
     if (error) {
-      // Cuando la función responde con error, el mensaje viene en la respuesta
       let texto = 'No pude crear el trabajador';
       try {
         const respuesta = (error as unknown as { context?: Response }).context;
@@ -78,11 +82,38 @@ export class Trabajadores implements OnInit {
       return;
     }
 
-    this.mensaje.set(`Listo: ${this.nombre} ya puede entrar con su correo y su clave.`);
+    this.mensaje.set(
+      `Listo: ${this.nombre.trim()} ya puede entrar con su correo y deberá aceptar los documentos al iniciar sesión.`
+    );
     this.nombre = '';
     this.correo = '';
     this.clave = '';
-    this.aceptaPrivacidad = false;
+    await this.cargar();
+  }
+
+  async cambiarEstado(t: Trabajador) {
+    this.error.set('');
+    this.mensaje.set('');
+
+    const nuevoEstado = !t.activo;
+    const accion = nuevoEstado ? 'reactivar' : 'desactivar';
+    if (!confirm(`¿Seguro que quieres ${accion} a ${t.nombre}?`)) return;
+
+    const { error } = await supabase.rpc('cambiar_estado_trabajador', {
+      p_id_trabajador: t.id,
+      p_activo: nuevoEstado,
+    });
+
+    if (error) {
+      this.error.set('No pude actualizar el estado del trabajador: ' + error.message);
+      return;
+    }
+
+    this.mensaje.set(
+      nuevoEstado
+        ? `${t.nombre} fue reactivado y puede volver a operar.`
+        : `${t.nombre} fue desactivado. Su cuenta e historial se conservan, pero ya no podrá operar.`
+    );
     await this.cargar();
   }
 }

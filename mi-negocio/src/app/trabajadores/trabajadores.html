@@ -40,16 +40,12 @@
       <input type="password" name="clave" [(ngModel)]="clave">
     </label>
 
-    <label class="casilla">
-      <input type="checkbox" name="privacidad" [(ngModel)]="aceptaPrivacidad">
-  <a routerLink="/fiados">
-        Acepto que se guarden los datos de trabajo según el
-        <a class="enlace" routerLink="/privacidad">aviso de privacidad</a>.
-  </a>
-    </label>
+    <p class="ayuda-texto">
+      El trabajador deberá aceptar los Términos de Uso y el Aviso de Privacidad con su propia cuenta en su primer ingreso.
+    </p>
 
     <button class="boton verde" type="button"
-            [disabled]="guardando() || !aceptaPrivacidad"
+            [disabled]="guardando()"
             (click)="crear()">
       <span class="material-symbols-outlined">person_add</span>
       {{ guardando() ? 'Creando...' : 'Crear trabajador' }}
@@ -61,8 +57,14 @@
 
     @for (t of trabajadores(); track t.id) {
       <article class="fila-producto">
-        <strong>{{ t.nombre }}</strong>
-        <span class="ayuda-texto">{{ t.correo }}</span>
+        <div>
+          <strong>{{ t.nombre }}</strong>
+          <span class="ayuda-texto">{{ t.correo }} · {{ t.activo ? 'Activo' : 'Desactivado' }}</span>
+        </div>
+        <button class="boton" [class.rojo]="t.activo" [class.gris]="!t.activo"
+                type="button" (click)="cambiarEstado(t)">
+          {{ t.activo ? 'Desactivar' : 'Reactivar' }}
+        </button>
       </article>
     } @empty {
       <p class="subtitulo">Todavía no tienes trabajadores.</p>

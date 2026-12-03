@@ -1,0 +1,73 @@
+<header class="encabezado">
+  <div class="encabezado-interno">
+    <span class="espacio"></span>
+    <h1>Antes de empezar</h1>
+    <span class="circulo oscuro" aria-hidden="true">
+      <span class="material-symbols-outlined">gavel</span>
+    </span>
+  </div>
+</header>
+
+<main class="pantalla">
+  <section class="tarjeta">
+    @if (sesion(); as s) {
+      <p class="ayuda-texto">
+        Sesión: <strong>{{ s.nombre }}</strong> ({{ s.rol === 'dueno' ? 'Dueño' : 'Trabajador' }})
+      </p>
+    }
+
+    <h2>Términos de Uso y Aviso de Privacidad</h2>
+    <p class="subtitulo">
+      Para usar Mi Negocio debes leer y aceptar personalmente los documentos vigentes.
+    </p>
+
+    <div class="resumen-legal">
+      <h3>Términos de Uso (v{{ config.versionTerminos }})</h3>
+      <p>
+        Uso exclusivo para la gestión del negocio autorizado. Cada cuenta es personal e
+        intransferible. El dueño administra productos, precios, trabajadores y anulaciones;
+        los trabajadores registran ventas, fiados y solicitudes según sus permisos.
+      </p>
+      <p>
+        <a class="enlace" routerLink="/terminos">Leer Términos de Uso completos</a>
+      </p>
+
+      <h3>Aviso de Privacidad (v{{ config.versionPrivacidad }})</h3>
+      <p>
+        Se registran datos de ventas, clientes con fiado (con su consentimiento) y usuarios
+        autorizados. Responsable: {{ config.responsable.nombre }}. Normativa vigente:
+        Ley 19.628 (Ley 21.719 entra en vigencia el 15 de octubre de 2027 según Ley 21.855).
+      </p>
+      <p>
+        <a class="enlace" routerLink="/privacidad">Leer Aviso de Privacidad completo</a>
+      </p>
+    </div>
+
+    <label class="casilla">
+      <input type="checkbox" name="acepto" [(ngModel)]="acepto">
+      <span>
+        He leído y acepto los
+        <a class="enlace" routerLink="/terminos">Términos de Uso</a>
+        y el
+        <a class="enlace" routerLink="/privacidad">Aviso de Privacidad</a>.
+      </span>
+    </label>
+
+    @if (error()) {
+      <div class="aviso-error" role="alert">
+        <span class="material-symbols-outlined">error</span>
+        <p>{{ error() }}</p>
+      </div>
+    }
+
+    <button class="boton verde" type="button" [disabled]="!acepto || guardando()" (click)="continuar()">
+      <span class="material-symbols-outlined">check_circle</span>
+      {{ guardando() ? 'Guardando...' : 'Aceptar y continuar' }}
+    </button>
+
+    <button class="boton gris" type="button" (click)="salir()">
+      <span class="material-symbols-outlined">logout</span>
+      Cerrar sesión
+    </button>
+  </section>
+</main>

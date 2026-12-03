@@ -64,20 +64,22 @@
         <span class="material-symbols-outlined flecha">chevron_right</span>
       </a>
 
-      <a class="boton lista" routerLink="/pendientes">
-        <span class="icono-caja material-symbols-outlined">payments</span>
-        <span class="texto">Pendientes</span>
-        @if (productosPendientes() > 0) {
-          <span class="contador">{{ productosPendientes() }}</span>
-        }
-        <span class="material-symbols-outlined flecha">chevron_right</span>
-      </a>
+      @if (sesion?.rol === 'dueno') {
+        <a class="boton lista" routerLink="/pendientes">
+          <span class="icono-caja material-symbols-outlined">payments</span>
+          <span class="texto">Pendientes</span>
+          @if (productosPendientes() > 0) {
+            <span class="contador">{{ productosPendientes() }}</span>
+          }
+          <span class="material-symbols-outlined flecha">chevron_right</span>
+        </a>
 
-      <a class="boton lista" routerLink="/precios">
-        <span class="icono-caja material-symbols-outlined">sell</span>
-        <span class="texto">Cambiar precios</span>
-        <span class="material-symbols-outlined flecha">chevron_right</span>
-      </a>
+        <a class="boton lista" routerLink="/precios">
+          <span class="icono-caja material-symbols-outlined">sell</span>
+          <span class="texto">Cambiar precios</span>
+          <span class="material-symbols-outlined flecha">chevron_right</span>
+        </a>
+      }
 
       <a class="boton lista" routerLink="/producto-nuevo">
         <span class="icono-caja material-symbols-outlined">inventory_2</span>
@@ -85,9 +87,23 @@
         <span class="material-symbols-outlined flecha">chevron_right</span>
       </a>
 
-      <a class="boton lista" routerLink="/trabajadores">
-        <span class="icono-caja material-symbols-outlined">group_add</span>
-        <span class="texto">Trabajadores</span>
+      @if (sesion?.rol === 'dueno') {
+        <a class="boton lista" routerLink="/trabajadores">
+          <span class="icono-caja material-symbols-outlined">group_add</span>
+          <span class="texto">Trabajadores</span>
+          <span class="material-symbols-outlined flecha">chevron_right</span>
+        </a>
+      }
+
+      <a class="boton lista gris" routerLink="/cambiar-clave">
+        <span class="icono-caja material-symbols-outlined">key</span>
+        <span class="texto">Cambiar clave</span>
+        <span class="material-symbols-outlined flecha">chevron_right</span>
+      </a>
+
+      <a class="boton lista gris" routerLink="/terminos">
+        <span class="icono-caja material-symbols-outlined">gavel</span>
+        <span class="texto">Términos de uso</span>
         <span class="material-symbols-outlined flecha">chevron_right</span>
       </a>
 
