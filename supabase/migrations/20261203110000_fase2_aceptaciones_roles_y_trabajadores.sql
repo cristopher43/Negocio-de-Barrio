@@ -192,10 +192,4 @@ $function$;
 revoke all on function public.resumen_ventas_dia(date) from public, anon;
 grant execute on function public.resumen_ventas_dia(date) to authenticated;
 
--- Reversión:
--- drop policy if exists historial_precio_insert_dueno on public.historial_precio;
--- drop policy if exists marca_update_dueno on public.marca;
--- drop policy if exists producto_update_dueno on public.producto;
--- drop function if exists public.cambiar_estado_trabajador(uuid, boolean);
--- drop table if exists public.aceptacion_documentos;
--- (y restaurar resumen_ventas_dia desde 20261201120000_corregir_solicitudes_devolucion.sql si es necesario)
+-- Reversión ejecutable: ver supabase/rollbacks/20261203110000_reversion.sql
