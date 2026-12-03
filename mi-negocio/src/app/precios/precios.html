@@ -91,6 +91,13 @@
             <span class="material-symbols-outlined">save</span>
             <span>Cambiar</span>
           </button>
+
+          @if (sesion?.rol === 'dueno') {
+            <button class="btn-borrar" type="button" (click)="borrarProducto(p)"
+                    [attr.aria-label]="'Quitar ' + p.marca + ' ' + p.nombre + ' del catálogo'">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          }
         </div>
       </article>
     } @empty {

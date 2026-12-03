@@ -26,7 +26,12 @@ type FormaPago =
   | 'fiado';
 
 type ClienteFiado = { id: string; nombre: string; telefono: string | null };
-type ProductoMasVendido = { id: string; unidades: number };
+type VentaCompletada = {
+  id: string;
+  total: number;
+  medioPago: FormaPago;
+  detalles: { nombre: string; cantidad: number; subtotal: number }[];
+};
 
 
 @Component({
@@ -41,7 +46,6 @@ export class Venta implements OnInit {
   carrito = signal<ItemCarrito[]>([]);
   escaneando = signal(false);
   catalogoAbierto = signal(false);
-  masVendidos = signal<ProductoMasVendido[]>([]);
   busqueda = '';
   sesion: Sesion | null = null;
 
@@ -54,6 +58,7 @@ export class Venta implements OnInit {
   telefonoClienteNuevo = '';
   aceptaPrivacidadFiado = false;
   guardandoVenta = signal(false);
+  ventaCompletada = signal<VentaCompletada | null>(null);
   private audioContext: AudioContext | null = null;
 
   get total(): number {
@@ -75,17 +80,7 @@ export class Venta implements OnInit {
     return this.productos().filter((p) => `${p.marca} ${p.nombre}`.toLowerCase().includes(texto));
   }
 
-  get productosDestacados(): Producto[] {
-    return this.masVendidos()
-      .slice(0, 5)
-      .map((vendido) => this.productos().find((p) => p.id === vendido.id))
-      .filter((p): p is Producto => !!p && this.productosFiltrados.some((coincide) => coincide.id === p.id));
-  }
-
-  get productosRestantes(): Producto[] {
-    const idsDestacados = new Set(this.productosDestacados.map((p) => p.id));
-    return this.productosFiltrados.filter((p) => !idsDestacados.has(p.id));
-  }
+  get productosCatalogo(): Producto[] { return this.productosFiltrados; }
 
   esPorMonto(producto: Producto): boolean {
     return producto.tipoVenta === 'valor';
@@ -129,47 +124,27 @@ export class Venta implements OnInit {
       }))
     );
     this.mensaje.set('Busca un producto o escanéalo para agregarlo');
-    await this.cargarMasVendidos();
     await this.cargarClientesFiado();
-  }
-
-  async cargarMasVendidos() {
-    if (!this.sesion) return;
-    const desde = new Date();
-    desde.setDate(desde.getDate() - 30);
-
-    const { data: ventas, error: errorVentas } = await supabase
-      .from('venta')
-      .select('id')
-      .eq('id_negocio', this.sesion.idNegocio)
-      .eq('estado', 'confirmada')
-      .gte('fecha', desde.toISOString())
-      .order('fecha', { ascending: false })
-      .limit(1000);
-    if (errorVentas || !ventas?.length) return;
-
-    const { data: detalles, error: errorDetalles } = await supabase
-      .from('detalle_venta')
-      .select('id_producto, cantidad')
-      .in('id_venta', ventas.map((venta) => venta.id));
-    if (errorDetalles || !detalles) return;
-
-    const cantidades = new Map<string, number>();
-    for (const detalle of detalles) {
-      cantidades.set(
-        detalle.id_producto,
-        (cantidades.get(detalle.id_producto) ?? 0) + Number(detalle.cantidad)
-      );
-    }
-    this.masVendidos.set(
-      [...cantidades.entries()]
-        .map(([id, unidades]) => ({ id, unidades }))
-        .sort((a, b) => b.unidades - a.unidades)
-    );
   }
 
   alternarCatalogo() {
     this.catalogoAbierto.update((abierto) => !abierto);
+  }
+
+  seleccionarFormaPago(medio: FormaPago) {
+    this.formaPago.set(medio);
+    this.clienteFiadoId = '';
+    this.clienteNuevo = false;
+  }
+
+  descripcionFormaPago(medio: FormaPago | null): string {
+    switch (medio) {
+      case 'efectivo': return 'Cobro en billetes o monedas.';
+      case 'tarjeta': return 'Confirma el pago en la máquina POS.';
+      case 'transferencia': return 'Revisa el comprobante en el celular.';
+      case 'fiado': return 'Se anotará el saldo en la cuenta del cliente.';
+      default: return 'Selecciona cómo pagó el cliente.';
+    }
   }
 
   async cargarClientesFiado() {
@@ -203,8 +178,16 @@ export class Venta implements OnInit {
     this.mensaje.set('Guardando venta...');
 
     const esFiado = this.formaPago() === 'fiado';
+    const medioPago = this.formaPago()!;
+    const totalVenta = this.total;
+    const productosVendidos = this.carrito().map((item) => ({
+      nombre: `${item.producto.marca} ${item.producto.nombre}`.trim(),
+      cantidad: item.cantidad,
+      subtotal: this.subtotal(item),
+    }));
+    let idVenta = '';
     try {
-      const { error } = await supabase.rpc('registrar_venta', {
+      const { data, error } = await supabase.rpc('registrar_venta', {
         p_id_negocio: this.sesion.idNegocio,
         p_medio_pago: this.formaPago(),
         p_items: this.carrito().map((item) => ({
@@ -222,6 +205,7 @@ export class Venta implements OnInit {
         this.mensaje.set(`No se pudo guardar la venta: ${error.message}`);
         return;
       }
+      idVenta = data;
     } catch {
       this.mensaje.set('No se pudo conectar con el servidor. Intenta nuevamente.');
       return;
@@ -237,7 +221,28 @@ export class Venta implements OnInit {
     this.telefonoClienteNuevo = '';
     this.aceptaPrivacidadFiado = false;
     if (esFiado) await this.cargarClientesFiado();
+    this.ventaCompletada.set({
+      id: idVenta,
+      total: totalVenta,
+      medioPago,
+      detalles: productosVendidos,
+    });
     this.mensaje.set('Venta guardada correctamente.');
+  }
+
+  etiquetaFormaPago(medioPago: FormaPago): string {
+    const etiquetas: Record<FormaPago, string> = {
+      efectivo: 'Efectivo',
+      tarjeta: 'Tarjeta',
+      transferencia: 'Transferencia',
+      fiado: 'Fiado',
+    };
+    return etiquetas[medioPago];
+  }
+
+  nuevaVenta() {
+    this.ventaCompletada.set(null);
+    this.mensaje.set('Busca un producto o escanéalo para agregarlo');
   }
 
   // Abre la cámara

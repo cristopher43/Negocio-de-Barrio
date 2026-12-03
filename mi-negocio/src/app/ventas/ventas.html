@@ -1,71 +1,192 @@
 <header class="encabezado">
   <div class="encabezado-interno">
-    <a class="circulo" routerLink="/menu" aria-label="Volver al menú"><span class="material-symbols-outlined">arrow_back</span></a>
+    <a class="circulo" routerLink="/menu" aria-label="Volver al menú">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
     <h1>Mis ventas</h1>
   </div>
 </header>
 
-<main class="pantalla">
+<main class="pantalla ventas-pantalla">
   @if (esDueno) {
     <section class="tarjeta resumen">
-      <h2>Resumen del día</h2>
-      <label>Fecha <input type="date" [(ngModel)]="fecha" (change)="cargarResumen()"></label>
+      <div class="encabezado-seccion resumen-encabezado">
+        <div>
+          <p class="etiqueta-seccion">CONTROL DEL NEGOCIO</p>
+          <h2>Resumen del día</h2>
+        </div>
+        <label class="selector-fecha">
+          <span>Fecha</span>
+          <input type="date" [(ngModel)]="fecha" (change)="cargarResumen()">
+        </label>
+      </div>
+
       @if (resumen(); as r) {
-        <p>Ventas confirmadas: <strong>{{ r.cantidad_ventas }}</strong></p>
-        <p>Ventas: ${{ formato(r.ventas_brutas) }} · Devoluciones: ${{ formato(r.devoluciones) }}</p>
-        <p>Total neto del día: <strong>${{ formato(r.total) }}</strong></p>
-        @for (medio of (r.por_medio | keyvalue); track medio.key) {
-          <p>{{ medio.key }}: ${{ formato(medio.value) }}</p>
+        <div class="metricas">
+          <article class="metrica principal">
+            <span>Total neto</span>
+            <strong>${{ formato(r.total) }}</strong>
+          </article>
+          <article class="metrica">
+            <span>Ventas confirmadas</span>
+            <strong>{{ r.cantidad_ventas }}</strong>
+          </article>
+          <article class="metrica">
+            <span>Ventas brutas</span>
+            <strong>${{ formato(r.ventas_brutas) }}</strong>
+          </article>
+          <article class="metrica">
+            <span>Devoluciones</span>
+            <strong>${{ formato(r.devoluciones) }}</strong>
+          </article>
+        </div>
+
+        @if ((r.por_medio | keyvalue).length > 0) {
+          <div class="medios-pago">
+            <h3>Por forma de pago</h3>
+            <div class="lista-medios">
+              @for (medio of (r.por_medio | keyvalue); track medio.key) {
+                <span class="medio-resumen">
+                  <span>{{ medio.key }}</span>
+                  <strong>${{ formato(medio.value) }}</strong>
+                </span>
+              }
+            </div>
+          </div>
         }
+      } @else if (!cargando()) {
+        <p class="mensaje-vacio resumen-vacio">No hay datos del día seleccionado.</p>
       }
     </section>
+
     @if (anulaciones().length || devoluciones().length) {
-      <section class="tarjeta">
-        <h2>Solicitudes por revisar</h2>
+      <section class="tarjeta solicitudes">
+        <div class="encabezado-seccion">
+          <div>
+            <p class="etiqueta-seccion">REQUIERE TU REVISIÓN</p>
+            <h2>Solicitudes pendientes</h2>
+          </div>
+          <span class="contador-solicitudes">{{ anulaciones().length + devoluciones().length }}</span>
+        </div>
+
         @for (venta of anulaciones(); track venta.id) {
-          <article class="fila">
-            <p>Anulación · ${{ formato(venta.total) }} · {{ venta.motivo_anulacion }}</p>
-            <button type="button" (click)="resolverAnulacion(venta, true)">Aprobar</button>
-            <button type="button" (click)="resolverAnulacion(venta, false)">Rechazar</button>
+          <article class="solicitud">
+            <div class="solicitud-info">
+              <span class="tipo-solicitud">Anulación</span>
+              <strong>${{ formato(venta.total) }}</strong>
+              <p>{{ venta.motivo_anulacion }}</p>
+            </div>
+            <div class="acciones">
+              <button class="boton-aprobar" type="button" (click)="resolverAnulacion(venta, true)">Aprobar</button>
+              <button class="boton-rechazar" type="button" (click)="resolverAnulacion(venta, false)">Rechazar</button>
+            </div>
           </article>
         }
+
         @for (solicitud of devoluciones(); track solicitud.id) {
-          <article class="fila">
-            <p>Devolución · ${{ formato(solicitud.monto) }} · {{ solicitud.motivo }}</p>
-            <button type="button" (click)="resolverDevolucion(solicitud, true)">Aprobar</button>
-            <button type="button" (click)="resolverDevolucion(solicitud, false)">Rechazar</button>
+          <article class="solicitud">
+            <div class="solicitud-info">
+              <span class="tipo-solicitud">Devolución</span>
+              <strong>${{ formato(solicitud.monto) }}</strong>
+              <p>{{ solicitud.motivo }}</p>
+            </div>
+            <div class="acciones">
+              <button class="boton-aprobar" type="button" (click)="resolverDevolucion(solicitud, true)">Aprobar</button>
+              <button class="boton-rechazar" type="button" (click)="resolverDevolucion(solicitud, false)">Rechazar</button>
+            </div>
           </article>
         }
       </section>
     }
   }
 
-  @if (error()) { <p role="alert" class="tarjeta error">{{ error() }}</p> }
-  @if (cargando()) { <p>Cargando ventas...</p> }
-  @else if (!ventas().length) { <p class="tarjeta">No hay ventas en los últimos 30 días.</p> }
-
-  @for (venta of ventas(); track venta.id) {
-    <article class="tarjeta venta">
-      <div class="cabecera-venta">
-        <strong>${{ formato(venta.total) }}</strong>
-        <span>{{ venta.medio_pago }} · {{ venta.estado }}</span>
-      </div>
-      <p>{{ venta.fecha | date:'short' }}</p>
-      @for (linea of venta.detalles; track $index) {
-        <p>{{ linea.nombre }} × {{ linea.cantidad }} — ${{ formato(linea.subtotal) }}</p>
-      }
-      @if (venta.estado === 'pendiente_anulacion') {
-        <p>Motivo: {{ venta.motivo_anulacion }}</p>
-      }
-      @if (venta.estado === 'confirmada') {
-        <div class="acciones">
-          @if (venta.medio_pago !== 'fiado') {
-            <button type="button" (click)="pedirAnulacion(venta)">Solicitar anulación</button>
-          }
-          <button type="button" (click)="pedirDevolucion(venta)">Solicitar devolución</button>
-        </div>
-      }
-    </article>
+  @if (error()) {
+    <p role="alert" class="tarjeta error">{{ error() }}</p>
   }
-  <a class="boton gris" routerLink="/menu">Volver al menú</a>
+
+  <section class="historial">
+    <div class="encabezado-seccion historial-encabezado">
+      <div>
+        <p class="etiqueta-seccion">ACTIVIDAD RECIENTE</p>
+        <h2>Últimas ventas</h2>
+      </div>
+      @if (ventasFiltradas.length) {
+        <span class="total-registros">{{ ventasFiltradas.length }} registros</span>
+      }
+    </div>
+
+    <div class="filtros-ventas" aria-label="Filtrar ventas">
+      <div class="periodos-ventas" role="group" aria-label="Período">
+        <button type="button" [class.activo]="periodoVentas() === 'hoy'" [attr.aria-pressed]="periodoVentas() === 'hoy'" (click)="cambiarPeriodo('hoy')">Hoy</button>
+        <button type="button" [class.activo]="periodoVentas() === 'ayer'" [attr.aria-pressed]="periodoVentas() === 'ayer'" (click)="cambiarPeriodo('ayer')">Ayer</button>
+        <button type="button" [class.activo]="periodoVentas() === 'semana'" [attr.aria-pressed]="periodoVentas() === 'semana'" (click)="cambiarPeriodo('semana')">Semana</button>
+      </div>
+      <label class="buscar-venta">
+        <span class="material-symbols-outlined">search</span>
+        <input type="search" [(ngModel)]="busquedaVentas" placeholder="Buscar por comprobante o producto" aria-label="Buscar venta">
+      </label>
+    </div>
+
+    @if (cargando()) {
+      <div class="tarjeta mensaje-vacio">
+        <span class="material-symbols-outlined">progress_activity</span>
+        <p>Cargando ventas...</p>
+      </div>
+    } @else if (!ventas().length) {
+      <div class="tarjeta mensaje-vacio">
+        <span class="material-symbols-outlined">receipt_long</span>
+        <strong>Aún no hay ventas</strong>
+        <p>Las ventas de los últimos 30 días aparecerán aquí.</p>
+      </div>
+    } @else if (!ventasFiltradas.length) {
+      <div class="tarjeta mensaje-vacio">
+        <span class="material-symbols-outlined">search_off</span>
+        <strong>No encontramos ventas</strong>
+        <p>Prueba con otro período o término de búsqueda.</p>
+      </div>
+    }
+
+    @for (venta of ventasFiltradas; track venta.id) {
+      <article class="tarjeta venta">
+        <div class="cabecera-venta">
+          <div class="total-venta">
+            <span>Total de la venta</span>
+            <strong>${{ formato(venta.total) }}</strong>
+          </div>
+          <div class="estado-venta" [class.estado-confirmada]="venta.estado === 'confirmada'" [class.estado-pendiente]="venta.estado === 'pendiente_anulacion'" [class.estado-anulada]="venta.estado === 'anulada' || venta.estado === 'rechazada'">
+            {{ venta.estado.replace('_', ' ') }}
+          </div>
+        </div>
+
+        <div class="datos-venta">
+          <span><span class="material-symbols-outlined">calendar_today</span>{{ venta.fecha | date:'short' }}</span>
+          <span><span class="material-symbols-outlined">payments</span>{{ venta.medio_pago }}</span>
+        </div>
+
+        <div class="lineas-venta">
+          @for (linea of venta.detalles; track $index) {
+            <div class="linea-producto">
+              <span>{{ linea.nombre }} <small>× {{ linea.cantidad }}</small></span>
+              <strong>${{ formato(linea.subtotal) }}</strong>
+            </div>
+          }
+        </div>
+
+        @if (venta.estado === 'pendiente_anulacion') {
+          <p class="motivo-pendiente"><strong>Motivo:</strong> {{ venta.motivo_anulacion }}</p>
+        }
+
+        @if (venta.estado === 'confirmada') {
+          <div class="acciones acciones-venta">
+            @if (venta.medio_pago !== 'fiado') {
+              <button type="button" (click)="pedirAnulacion(venta)">Solicitar anulación</button>
+            }
+            <button type="button" (click)="pedirDevolucion(venta)">Solicitar devolución</button>
+          </div>
+        }
+      </article>
+    }
+  </section>
+
+  <a class="boton gris boton-volver" routerLink="/menu">Volver al menú</a>
 </main>
