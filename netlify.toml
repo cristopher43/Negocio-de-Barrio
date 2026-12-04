@@ -1,0 +1,11 @@
+# Configuración de Netlify (plan gratis).
+# El proyecto Angular vive en la carpeta mi-negocio/, por eso el comando entra primero a esa carpeta.
+[build]
+  command = "cd mi-negocio && npm ci && npm run build"
+  publish = "mi-negocio/dist/mi-negocio/browser"
+
+# Permite que las rutas de la app (por ejemplo /actualizar-clave) funcionen al refrescar la página.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
